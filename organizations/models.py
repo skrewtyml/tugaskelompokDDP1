@@ -23,3 +23,54 @@ class Workspace(models.Model):
 
     def __str__(self):
         return self.name
+
+class Division(models.Model):
+    workspace = models.ForeignKey(
+        Workspace, on_delete=models.CASCADE, related_name="divisions"
+    )
+    name = models.CharField(max_length=100)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["workspace", "name"], name="unique_division_per_workspace"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.name} ({self.workspace.name})"
+
+
+class Membership(models.Model):
+    class Role(models.TextChoices):
+        SUPER_ADMIN = "super_admin", "Super Admin"
+        EXECUTIVE = "executive", "Executive Board"
+        DIVISION_HEAD = "division_head", "Division Head"
+        MEMBER = "member", "Member"
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="memberships"
+    )
+    workspace = models.ForeignKey(
+        Workspace, on_delete=models.CASCADE, related_name="memberships"
+    )
+    division = models.ForeignKey(
+        Division,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="memberships",
+    )
+    position = models.CharField(max_length=100, blank=True)
+    role = models.CharField(max_length=20, choices=Role.choices, default=Role.MEMBER)
+    joined_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "workspace"], name="unique_membership"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.user} - {self.workspace.name} ({self.role})"
