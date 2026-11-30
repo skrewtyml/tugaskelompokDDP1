@@ -8,11 +8,23 @@
   <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
-  <header><h1>OrgSpace</h1></header>
+  <header>
+    <h1><a href="{% url 'home' %}">OrgSpace</a></h1>
+    <nav>
+      {% if user.is_authenticated %}
+        <span>Halo, {{ user.first_name|default:user.username }}</span>
+        <form method="post" action="{% url 'logout' %}" class="inline-form">
+          {% csrf_token %}
+          <button type="submit">Logout</button>
+        </form>
+      {% else %}
+        <a href="{% url 'login' %}">Login</a>
+        <a href="{% url 'register' %}">Daftar</a>
+      {% endif %}
+    </nav>
+  </header>
   <main>
     {% block content %}{% endblock %}
-    <p>testing the html elements on the homepage</p>
-    <p>jadi ini coba testing how the html shows up on the home page karena pengen ngecek aja lol</p>
   </main>
 </body>
 </html>

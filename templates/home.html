@@ -2,4 +2,9 @@
 {% block title %}Beranda | OrgSpace{% endblock %}
 {% block content %}
   <h2>Selamat datang di OrgSpace</h2>
+  {% if user.is_authenticated %}
+    <p>Kamu masuk sebagai {{ user.first_name|default:user.username }}.</p>
+  {% else %}
+    <p><a href="{% url 'login' %}">Login</a> atau <a href="{% url 'register' %}">daftar</a> untuk mulai.</p>
+  {% endif %}
 {% endblock %}
