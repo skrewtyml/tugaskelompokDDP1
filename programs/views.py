@@ -18,6 +18,9 @@ from organizations.models import WorkProgram
 from organizations.access import (
     get_workspace_and_membership,
     filter_visible,
+    can_manage,
+    is_task_participant,
+    can_update_task,
 )
 
 
@@ -250,9 +253,9 @@ def task_list(request, workspace_id, program_id):
     # 3. Mengambil task dari program tersebut
     tasks = Task.objects.filter(
         program=program
-    ).select_related(
-        "pic__user"
-    )
+    ).prefetch_related(
+        "assignees__user"
+    )   
 
     # 4. Memfilter task sesuai hak akses user
     tasks = filter_visible(
@@ -283,6 +286,11 @@ def task_list(request, workspace_id, program_id):
     )
 
     # 5. Menampilkan halaman Task Board
+    for task in tasks:
+        task.can_update_status = (
+            can_manage(membership, division_id=program.division_id)
+            or is_task_participant(membership, task)
+    )
     context = {
         "workspace": workspace,
         "membership": membership,
@@ -332,6 +340,7 @@ def task_create(request, workspace_id, program_id):
             task = form.save(commit=False)
             task.program = program
             task.save()
+            form.save_m2m()
 
             messages.success(
                 request,
@@ -465,5 +474,49 @@ def task_delete(request, workspace_id, program_id, task_id):
             "program": program,
             "task": task,
         },
+    )
+
+@login_required
+def task_update_status(request, workspace_id, program_id, task_id):
+    workspace, membership = get_workspace_and_membership(
+        request, workspace_id
+    )
+
+    program = get_object_or_404(
+        WorkProgram.objects.filter(period__workspace=workspace),
+        id=program_id,
+    )
+
+    task = get_object_or_404(
+        Task.objects.filter(program=program),
+        id=task_id,
+    )
+
+    # Memeriksa apakah user boleh mengubah status
+    if not can_update_task(membership, task):
+        raise PermissionDenied
+
+    if request.method == "POST":
+        new_status = request.POST.get("status")
+
+        valid_statuses = [
+            "not_started",
+            "in_progress",
+            "completed",
+        ]
+
+        if new_status in valid_statuses:
+            task.status = new_status
+            task.save(update_fields=["status"])
+
+            messages.success(
+                request,
+                f"Status task '{task.title}' berhasil diperbarui!"
+            )
+
+    return redirect(
+        "programs:task_list",
+        workspace_id=workspace.id,
+        program_id=program.id,
     )
 # Create your views here.

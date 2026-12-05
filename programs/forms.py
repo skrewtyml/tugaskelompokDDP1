@@ -60,7 +60,7 @@ class TaskForm(forms.ModelForm):
         model = Task
 
         fields = [
-            "pic",
+            "assignees",
             "title",
             "description",
             "deadline",
@@ -75,12 +75,17 @@ class TaskForm(forms.ModelForm):
             "description": forms.Textarea(
                 attrs={"rows": 4}
             ),
+            "assignees": forms.SelectMultiple(
+                attrs={"size": 5}
+            ),
         }
 
     def __init__(self, *args, workspace=None, **kwargs):
         super().__init__(*args, **kwargs)
 
         if workspace is not None:
-            self.fields["pic"].queryset = Membership.objects.filter(
-                workspace=workspace
-            ).select_related("user")
+            self.fields["assignees"].queryset = (
+                Membership.objects.filter(
+                    workspace=workspace
+                ).select_related("user")
+            )

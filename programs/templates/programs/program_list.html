@@ -1,81 +1,129 @@
+
 {% extends "base.html" %}
 
 {% block title %}Work Programs | OrgSpace{% endblock %}
+{% block page_name %}Work Programs{% endblock %}
 
 {% block content %}
 
-<div class="program-header">
+<div class="page-heading">
     <div>
-        <h2>Work Programs</h2>
+        <div class="eyebrow">PROJECT MANAGEMENT</div>
+        <h1>Work Programs</h1>
         <p>Kelola dan pantau seluruh program kerja organisasi.</p>
+    </div>
+
+    <a href="{% url 'programs:program_create' workspace.id %}"
+       class="btn-primary">
+        <span>＋</span> Add Work Program
+    </a>
+</div>
+
+<div class="program-summary">
+    <div>
+        <span class="summary-label">TOTAL PROGRAMS</span>
+        <strong>{{ programs|length }}</strong>
+    </div>
+    <div>
+        <span class="summary-label">WORKSPACE</span>
+        <strong>{{ workspace.name }}</strong>
     </div>
 </div>
 
-<div class="program-container">
+<div class="program-section-heading">
+    <h2>All Work Programs</h2>
+    <span>{{ programs|length }} programs</span>
+</div>
+
+<div class="program-grid">
 
     {% if programs %}
 
         {% for program in programs %}
 
-            <div class="program-card">
+            <article class="program-card">
+
+                <div class="program-card-top">
+                    <span class="program-category">
+                        {{ program.division|default:"General" }}
+                    </span>
+
+                    <span class="status-badge status-{{ program.status }}">
+                        {{ program.get_status_display }}
+                    </span>
+                </div>
 
                 <h3>{{ program.name }}</h3>
 
-                <p>{{ program.description|default:"Belum ada deskripsi." }}</p>
-                <p>
-                    <strong>Period:</strong>
-                    {{ program.period.name }}
-                </p>
-                <p>
-                    <strong>Divisi:</strong>
-                    {{ program.division|default:"Belum ditentukan" }}
+                <p class="program-description">
+                    {{ program.description|default:"Belum ada deskripsi." }}
                 </p>
 
-                <p>
-                    <strong>PIC:</strong>
-                    {% if program.pic %}
-                        {{ program.pic.user.get_full_name|default:program.pic.user.username }}
-                    {% else %}
-                        Belum ditentukan
+                <div class="program-details">
+
+                    <div class="detail-item">
+                        <span class="detail-label">PERIOD</span>
+                        <strong>{{ program.period.name }}</strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <span class="detail-label">PERSON IN CHARGE</span>
+                        <strong>
+                            {% if program.pic %}
+                                {{ program.pic.user.get_full_name|default:program.pic.user.username }}
+                            {% else %}
+                                Belum ditentukan
+                            {% endif %}
+                        </strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <span class="detail-label">DEADLINE</span>
+                        <strong>
+                            {{ program.deadline|date:"d M Y"|default:"Belum ditentukan" }}
+                        </strong>
+                    </div>
+
+                </div>
+
+                <div class="program-card-actions">
+
+                    <a href="{% url 'programs:task_list' workspace.id program.id %}"
+                       class="btn-view">
+                        View Tasks →
+                    </a>
+
+                    {% if membership.role == "super_admin" or membership.role == "executive" or membership.role == "division_head" and membership.division_id == program.division_id %}
+
+                        <a href="{% url 'programs:program_edit' workspace.id program.id %}"
+                           class="btn-secondary">
+                            Edit
+                        </a>
+
+                        <a href="{% url 'programs:program_delete' workspace.id program.id %}"
+                           class="btn-danger">
+                            Delete
+                        </a>
+
                     {% endif %}
-                </p>
 
-                <p>
-                    <strong>Deadline:</strong>
-                    {{ program.deadline|default:"Belum ditentukan" }}
-                </p>
+                </div>
 
-                <p>
-                    <strong>Status:</strong>
-                    {{ program.get_status_display }}
-                </p>
-                
-                <div class="program-actions">
-
-                <a href="{% url 'programs:task_list' workspace.id program.id %}">
-                    View Tasks
-                </a>
-
-                {% if membership.role == "super_admin" or membership.role == "executive" or membership.role == "division_head" and membership.division_id == program.division_id %}
-
-                    <a href="{% url 'programs:program_edit' workspace.id program.id %}">
-                        Edit
-                    </a>
-
-                    <a href="{% url 'programs:program_delete' workspace.id program.id %}">
-                        Delete
-                    </a>
-
-                {% endif %}
-            </div>
-
-            </div>
+            </article>
 
         {% endfor %}
 
     {% else %}
 
-        <p>Belum ada program kerja di workspace ini.</p>
+        <div class="empty-state">
+            <div class="empty-icon">▤</div>
+            <h3>No Work Programs Yet</h3>
+            <p>Mulai dengan membuat program kerja pertama organisasi.</p>
+            <a href="{% url 'programs:program_create' workspace.id %}"
+               class="btn-primary">
+                ＋ Add Work Program
+            </a>
+        </div>
 
     {% endif %}
 

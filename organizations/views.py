@@ -1,13 +1,55 @@
+
 from django.shortcuts import render
+from django.contrib.auth.decorators import login_required
 
-# Create your views here.
-def home(request):
-    return render(request, "home.html")
+from organizations.access import get_workspace_and_membership
 
-def organization_structure(request):
-    # Nanti data struktur organisasi akan dikirim ke sini
-    return render(request, "organizations/structure.html")
 
-def member_management(request):
-    # Nanti data 55 anggota dummy akan dikirim ke sini
-    return render(request, "organizations/members.html")
+@login_required
+def home(request, workspace_id):
+    workspace, membership = get_workspace_and_membership(
+        request, workspace_id
+    )
+
+    context = {
+        "workspace": workspace,
+        "membership": membership,
+    }
+
+    return render(request, "home.html", context)
+
+
+@login_required
+def organization_structure(request, workspace_id):
+    workspace, membership = get_workspace_and_membership(
+        request, workspace_id
+    )
+
+    context = {
+        "workspace": workspace,
+        "membership": membership,
+    }
+
+    return render(
+        request,
+        "organizations/structure.html",
+        context
+    )
+
+
+@login_required
+def member_management(request, workspace_id):
+    workspace, membership = get_workspace_and_membership(
+        request, workspace_id
+    )
+
+    context = {
+        "workspace": workspace,
+        "membership": membership,
+    }
+
+    return render(
+        request,
+        "organizations/members.html",
+        context
+    )

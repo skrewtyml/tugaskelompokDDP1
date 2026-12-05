@@ -37,6 +37,11 @@ urlpatterns = [
         name="task_edit",
     ),
     path(
+        "<int:program_id>/tasks/<int:task_id>/update-status/",
+        views.task_update_status,
+        name="task_update_status",
+    ),
+    path(
         "<int:program_id>/tasks/<int:task_id>/delete/",
         views.task_delete,
         name="task_delete",
