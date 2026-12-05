@@ -74,3 +74,78 @@ class Membership(models.Model):
 
     def __str__(self):
         return f"{self.user} - {self.workspace.name} ({self.role})"
+
+class Status(models.TextChoices):
+    NOT_STARTED = "not_started", "Not Started"
+    IN_PROGRESS = "in_progress", "In Progress"
+    COMPLETED = "completed", "Completed"
+
+
+class Visibility(models.TextChoices):
+    ORGANIZATION = "organization", "Organization-wide"
+    DIVISION = "division", "Division-only"
+    EXECUTIVE = "executive", "Executive-only"
+
+
+class Period(models.Model):
+    workspace = models.ForeignKey(
+        Workspace, on_delete=models.CASCADE, related_name="periods"
+    )
+    name = models.CharField(max_length=100)  # misalnya "Kepengurusan 2026"
+    start_date = models.DateField(null=True, blank=True)
+    end_date = models.DateField(null=True, blank=True)
+    is_active = models.BooleanField(default=True)
+
+    def __str__(self):
+        return f"{self.name} ({self.workspace.name})"
+
+
+class WorkProgram(models.Model):
+    period = models.ForeignKey(
+        Period, on_delete=models.CASCADE, related_name="programs"
+    )
+    division = models.ForeignKey(
+        Division, null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="programs",
+    )
+    pic = models.ForeignKey(
+        Membership, null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="led_programs",
+    )
+    name = models.CharField(max_length=150)
+    description = models.TextField(blank=True)
+    start_date = models.DateField(null=True, blank=True)
+    deadline = models.DateField(null=True, blank=True)
+    status = models.CharField(
+        max_length=20, choices=Status.choices, default=Status.NOT_STARTED
+    )
+    visibility = models.CharField(
+        max_length=20, choices=Visibility.choices, default=Visibility.ORGANIZATION
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.name
+
+
+class Task(models.Model):
+    program = models.ForeignKey(
+        WorkProgram, on_delete=models.CASCADE, related_name="tasks"
+    )
+    pic = models.ForeignKey(
+        Membership, null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="tasks",
+    )
+    title = models.CharField(max_length=150)
+    description = models.TextField(blank=True)
+    deadline = models.DateField(null=True, blank=True)
+    status = models.CharField(
+        max_length=20, choices=Status.choices, default=Status.NOT_STARTED
+    )
+    visibility = models.CharField(
+        max_length=20, choices=Visibility.choices, default=Visibility.ORGANIZATION
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.title
