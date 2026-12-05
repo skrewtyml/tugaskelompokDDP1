@@ -79,3 +79,20 @@ def get_workspace_and_membership(request, workspace_id):
     if membership is None:
         raise Http404
     return workspace, membership
+
+def is_task_participant(membership, task):
+    """Membership ini salah satu assignee task?"""
+    if membership is None:
+        return False
+    return task.assignees.filter(pk=membership.pk).exists()
+
+
+def can_update_task(membership, task):
+    """Boleh mengubah status task: pengurus yang berwenang, atau assignee-nya."""
+    if membership is None:
+        return False
+    if membership.workspace_id != task.program.period.workspace_id:
+        return False  # membership dari workspace lain
+    return can_manage(membership, task.program.division_id) or is_task_participant(
+        membership, task
+    )
