@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Struktur Organisasi - OrgSpace</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 font-sans text-slate-900">
+
+    <div class="min-h-screen p-8">
+        <div class="max-w-7xl mx-auto">
+
+            <!-- Header & Navigasi Cepat -->
+            <div class="flex flex-wrap justify-between items-center gap-4 mb-8">
+                <div>
+                    <div class="flex items-center gap-3 mb-1">
+                        <h1 class="text-2xl font-bold text-slate-800">Struktur Organisasi & Kepengurusan</h1>
+                        <span class="bg-blue-100 text-blue-700 text-xs font-bold px-2.5 py-0.5 rounded-full">2026/2027</span>
+                    </div>
+                    <p class="text-sm text-slate-500">Bagan hierarki Open House Fasilkom UI (4 Bidang Utama & 11 Divisi).</p>
+                </div>
+                <div class="flex gap-3">
+                    <a href="/members/" class="bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-4 py-2 rounded-lg text-sm font-medium transition shadow-sm">
+                        👥 Lihat Daftar Anggota
+                    </a>
+                    <button class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-sm">
+                        + Tambah Divisi Baru
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bagian 1: BPH Inti (Executive Board) -->
+            <div class="flex flex-col items-center mb-10">
+                <div class="bg-white border-2 border-red-200 rounded-xl p-5 shadow-sm w-full max-w-md text-center relative">
+                    <span class="bg-red-100 text-red-700 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Executive Board (BPH Inti)</span>
+                    <h2 class="text-lg font-bold text-slate-800 mt-3">Project Officer & Vice PO</h2>
+                    <p class="text-sm text-slate-500 mt-1">Budi Santoso (PO) • Anisa Rahma (VPO)</p>
+                    <div class="mt-3 pt-3 border-t border-slate-100 flex justify-center gap-4 text-xs text-slate-500">
+                        <span>Sekretaris Umum</span>
+                        <span>•</span>
+                        <span>Bendahara Umum</span>
+                    </div>
+                </div>
+                <!-- Garis Penghubung Vertikal -->
+                <div class="w-0.5 h-8 bg-slate-300"></div>
+                <div class="w-3/4 h-0.5 bg-slate-300 hidden md:block"></div>
+            </div>
+
+            <!-- Bagian 2: 4 Bidang Utama & 11 Divisi -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+
+                <!-- Bidang 1: Core -->
+                <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                    <div class="bg-indigo-600 p-4 text-white">
+                        <span class="text-xs uppercase tracking-wider font-semibold opacity-80">Bidang 1</span>
+                        <h3 class="text-lg font-bold">Core</h3>
+                        <p class="text-xs opacity-90 mt-0.5">Controller: Raka Pratama</p>
+                    </div>
+                    <div class="p-4 space-y-3 flex-1">
+                        <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 hover:border-indigo-300 transition">
+                            <div class="flex justify-between items-center">
+                                <span class="font-bold text-sm text-slate-800">Event</span>
+                                <span class="text-xs bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded font-medium">6 Anggota</span>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-1">PIC: Nadya Salsabila</p>
+                        </div>
+                        <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 hover:border-indigo-300 transition">
+                            <div class="flex justify-between items-center">
+                                <span class="font-bold text-sm text-slate-800">Liaison Officer (LO)</span>
+                                <span class="text-xs bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded font-medium">5 Anggota</span>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-1">PIC: Daffa Nugraha</p>
+                        </div>
+                        <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 hover:border-indigo-300 transition">
+                            <div class="flex justify-between items-center">
+                                <span class="font-bold text-sm text-slate-800">Academic & Content</span>
+                                <span class="text-xs bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded font-medium">4 Anggota</span>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-1">PIC: Tara Putri</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bidang 2: External -->
+                <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                    <div class="bg-emerald-600 p-4 text-white">
+                        <span class="text-xs uppercase tracking-wider font-semibold opacity-80">Bidang 2</span>
+                        <h3 class="text-lg font-bold">External</h3>
+                        <p class="text-xs opacity-90 mt-0.5">Controller: Maya Lestari</p>
+                    </div>
+                    <div class="p-4 space-y-3 flex-1">
+                        <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 hover:border-emerald-300 transition">
+                            <div class="flex justify-between items-center">
+                                <span class="font-bold text-sm text-slate-800">Public Relations</span>
+                                <span class="text-xs bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded font-medium">5 Anggota</span>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-1">PIC: Alya Zahra</p>
+                        </div>
+                        <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 hover:border-emerald-300 transition">
+                            <div class="flex justify-between items-center">
+                                <span class="font-bold text-sm text-slate-800">Sponsorship</span>
+                                <span class="text-xs bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded font-medium">4 Anggota</span>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-1">PIC: Reza Mahendra</p>
+                        </div>
+                        <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 hover:border-emerald-300 transition">
+                            <div class="flex justify-between items-center">
+                                <span class="font-bold text-sm text-slate-800">Media Partner</span>
+                                <span class="text-xs bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded font-medium">4 Anggota</span>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-1">PIC: Salma Khairunnisa</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bidang 3: Creative & Technology -->
+                <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                    <div class="bg-purple-600 p-4 text-white">
+                        <span class="text-xs uppercase tracking-wider font-semibold opacity-80">Bidang 3</span>
+                        <h3 class="text-lg font-bold">Creative & Tech</h3>
+                        <p class="text-xs opacity-90 mt-0.5">Controller: Farhan Hakim</p>
+                    </div>
+                    <div class="p-4 space-y-3 flex-1">
+                        <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 hover:border-purple-300 transition">
+                            <div class="flex justify-between items-center">
+                                <span class="font-bold text-sm text-slate-800">Design & Branding</span>
+                                <span class="text-xs bg-purple-100 text-purple-700 px-2 py-0.5 rounded font-medium">5 Anggota</span>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-1">PIC: Clara Wijaya</p>
+                        </div>
+                        <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 hover:border-purple-300 transition">
+                            <div class="flex justify-between items-center">
+                                <span class="font-bold text-sm text-slate-800">Documentation (DEC)</span>
+                                <span class="text-xs bg-purple-100 text-purple-700 px-2 py-0.5 rounded font-medium">4 Anggota</span>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-1">PIC: Dimas Saputra</p>
+                        </div>
+                        <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 hover:border-purple-300 transition">
+                            <div class="flex justify-between items-center">
+                                <span class="font-bold text-sm text-slate-800">IT & Web Development</span>
+                                <span class="text-xs bg-purple-100 text-purple-700 px-2 py-0.5 rounded font-medium">4 Anggota</span>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-1">PIC: Nona</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bidang 4: Internal & Operational -->
+                <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                    <div class="bg-amber-600 p-4 text-white">
+                        <span class="text-xs uppercase tracking-wider font-semibold opacity-80">Bidang 4</span>
+                        <h3 class="text-lg font-bold">Internal & Ops</h3>
+                        <p class="text-xs opacity-90 mt-0.5">Controller: Gilang Ramadhan</p>
+                    </div>
+                    <div class="p-4 space-y-3 flex-1">
+                        <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 hover:border-amber-300 transition">
+                            <div class="flex justify-between items-center">
+                                <span class="font-bold text-sm text-slate-800">Human Resources (HR)</span>
+                                <span class="text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded font-medium">4 Anggota</span>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-1">PIC: Sinta Dewi</p>
+                        </div>
+                        <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 hover:border-amber-300 transition">
+                            <div class="flex justify-between items-center">
+                                <span class="font-bold text-sm text-slate-800">Logistics & Equipment</span>
+                                <span class="text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded font-medium">5 Anggota</span>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-1">PIC: Bayu Setiawan</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+</body>
+</html>
