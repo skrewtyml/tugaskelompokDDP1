@@ -1,0 +1,30 @@
+
+<h2>
+    {% if task %}
+        Edit Task
+    {% else %}
+        Add New Task
+    {% endif %}
+</h2>
+
+<p>
+    <strong>Work Program:</strong> {{ program.name }}
+</p>
+
+<form method="POST">
+    {% csrf_token %}
+
+    {{ form.as_p }}
+
+    {% if task %}
+        <button type="submit">Save Changes</button>
+    {% else %}
+        <button type="submit">Create Task</button>
+    {% endif %}
+</form>
+
+<br>
+
+<a href="{% url 'programs:task_list' workspace.id program.id %}">
+    Cancel
+</a>

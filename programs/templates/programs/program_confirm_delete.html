@@ -1,0 +1,36 @@
+
+{% extends "base.html" %}
+
+{% block title %}Delete Work Program | OrgSpace{% endblock %}
+
+{% block content %}
+
+<div class="program-card">
+
+    <h2>Delete Work Program</h2>
+
+    <p>
+        Apakah kamu yakin ingin menghapus program kerja
+        <strong>{{ program.name }}</strong>?
+    </p>
+
+    <p>
+        Tindakan ini tidak dapat dibatalkan.
+    </p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <button type="submit">
+            Yes, Delete
+        </button>
+
+        <a href="{% url 'programs:program_list' workspace.id %}">
+            Cancel
+        </a>
+
+    </form>
+
+</div>
+
+{% endblock %}

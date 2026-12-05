@@ -1,0 +1,62 @@
+
+{% extends "base.html" %}
+
+{% block title %}Add Work Program | OrgSpace{% endblock %}
+
+{% block content %}
+
+<div class="program-header">
+    <div>
+        {% if program %}
+            <h2>Edit Work Program</h2>
+        {% else %}
+            <h2>Add Work Program</h2>
+        {% endif %}
+        <p>Tambahkan program kerja baru ke organisasi.</p>
+    </div>
+</div>
+
+<div class="program-card">
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ form.non_field_errors }}
+
+        {% for field in form %}
+            <div class="form-group">
+
+                <label for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                </label>
+
+                {{ field }}
+
+                {% if field.help_text %}
+                    <small>{{ field.help_text }}</small>
+                {% endif %}
+
+                {% for error in field.errors %}
+                    <p class="error-message">
+                        {{ error }}
+                    </p>
+                {% endfor %}
+
+            </div>
+        {% endfor %}
+
+        {% if program %}
+            <button type="submit">Save Changes</button>
+        {% else %}
+            <button type="submit">Save Work Program</button>
+        {% endif %}
+
+        <a href="{% url 'programs:program_list' workspace.id %}">
+            Cancel
+        </a>
+
+    </form>
+
+</div>
+
+{% endblock %}

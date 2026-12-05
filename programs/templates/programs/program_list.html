@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Work Programs | OrgSpace{% endblock %}
+
+{% block content %}
+
+<div class="program-header">
+    <div>
+        <h2>Work Programs</h2>
+        <p>Kelola dan pantau seluruh program kerja organisasi.</p>
+    </div>
+</div>
+
+<div class="program-container">
+
+    {% if programs %}
+
+        {% for program in programs %}
+
+            <div class="program-card">
+
+                <h3>{{ program.name }}</h3>
+
+                <p>{{ program.description|default:"Belum ada deskripsi." }}</p>
+                <p>
+                    <strong>Period:</strong>
+                    {{ program.period.name }}
+                </p>
+                <p>
+                    <strong>Divisi:</strong>
+                    {{ program.division|default:"Belum ditentukan" }}
+                </p>
+
+                <p>
+                    <strong>PIC:</strong>
+                    {% if program.pic %}
+                        {{ program.pic.user.get_full_name|default:program.pic.user.username }}
+                    {% else %}
+                        Belum ditentukan
+                    {% endif %}
+                </p>
+
+                <p>
+                    <strong>Deadline:</strong>
+                    {{ program.deadline|default:"Belum ditentukan" }}
+                </p>
+
+                <p>
+                    <strong>Status:</strong>
+                    {{ program.get_status_display }}
+                </p>
+                
+                <div class="program-actions">
+
+                <a href="{% url 'programs:task_list' workspace.id program.id %}">
+                    View Tasks
+                </a>
+
+                {% if membership.role == "super_admin" or membership.role == "executive" or membership.role == "division_head" and membership.division_id == program.division_id %}
+
+                    <a href="{% url 'programs:program_edit' workspace.id program.id %}">
+                        Edit
+                    </a>
+
+                    <a href="{% url 'programs:program_delete' workspace.id program.id %}">
+                        Delete
+                    </a>
+
+                {% endif %}
+            </div>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <p>Belum ada program kerja di workspace ini.</p>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,115 @@
+
+<h2>Task Board - {{ program.name }}</h2>
+
+<p>
+    <strong>Work Program:</strong> {{ program.name }}
+</p>
+
+<a href="{% url 'programs:program_list' workspace.id %}">
+    Back to Work Programs
+</a>
+
+<hr>
+
+
+<!-- Progress Dashboard -->
+<div class="progress-dashboard">
+
+    <h3>Progress Overview</h3>
+
+    <div class="progress-summary">
+
+        <div class="progress-card">
+            <h4>Total Tasks</h4>
+            <p>{{ total_tasks }}</p>
+        </div>
+
+        <div class="progress-card">
+            <h4>To Do</h4>
+            <p>{{ todo_tasks }}</p>
+        </div>
+
+        <div class="progress-card">
+            <h4>In Progress</h4>
+            <p>{{ in_progress_tasks }}</p>
+        </div>
+
+        <div class="progress-card">
+            <h4>Completed</h4>
+            <p>{{ completed_tasks }}</p>
+        </div>
+
+    </div>
+
+    <div class="overall-progress">
+        <h4>Overall Completion</h4>
+
+        <p>{{ progress_percentage }}%</p>
+
+        <div class="progress-bar">
+            <div
+                class="progress-fill"
+                style="width: {{ progress_percentage }}%;"
+            ></div>
+        </div>
+    </div>
+
+</div>
+
+<h3>Task List</h3>
+
+{% if membership.role == "super_admin" or membership.role == "executive" or membership.role == "division_head" and membership.division_id == program.division_id %}
+    <a href="{% url 'programs:task_create' workspace.id program.id %}">
+        + Add Task
+    </a>
+{% endif %}
+
+{% if tasks %}
+    {% for task in tasks %}
+        <div>
+            <h4>{{ task.title }}</h4>
+
+            <p>{{ task.description|default:"No description" }}</p>
+
+            <p>
+                <strong>PIC:</strong>
+                {% if task.pic %}
+                    {{ task.pic.user.username }}
+                {% else %}
+                    Not assigned
+                {% endif %}
+            </p>
+
+            <p>
+                <strong>Deadline:</strong>
+                {{ task.deadline|default:"No deadline" }}
+            </p>
+
+            <p>
+                <strong>Status:</strong>
+                {{ task.get_status_display }}
+            </p>
+
+            <p>
+                <strong>Visibility:</strong>
+                {{ task.get_visibility_display }}
+            </p>
+
+            {% if membership.role == "super_admin" or membership.role == "executive" or membership.role == "division_head" and membership.division_id == program.division_id %}
+                <a href="{% url 'programs:task_edit' workspace.id program.id task.id %}">
+                    Edit
+                </a>
+
+                |
+
+                <a href="{% url 'programs:task_delete' workspace.id program.id task.id %}">
+                    Delete
+                </a>
+            {% endif %}
+        </div>
+
+        <hr>
+    {% endfor %}
+{% else %}
+    <p>No tasks available for this work program.</p>
+{% endif %}

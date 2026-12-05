@@ -21,4 +21,8 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("", include("organizations.urls")),
     path("accounts/", include("accounts.urls")),
+    path(
+        "w/<int:workspace_id>/programs/",
+        include("programs.urls")
+    ),
 ]
