@@ -8,6 +8,7 @@ from .access import (
     filter_visible,
     get_membership,
     get_workspace_and_membership,
+    can_update_task,
 )
 from .models import (
     Division,
@@ -123,3 +124,48 @@ class AccessTests(TestCase):
         request.user = User.objects.create_user("outsider", password="x")
         with self.assertRaises(Http404):
             get_workspace_and_membership(request, self.ws.pk)
+
+class TaskAssigneeTests(TestCase):
+    def setUp(self):
+        owner = User.objects.create_user("owner", password="x")
+        self.ws = Workspace.objects.create(name="Org", created_by=owner)
+        self.div = Division.objects.create(workspace=self.ws, name="Acara")
+        period = Period.objects.create(workspace=self.ws, name="2026")
+        program = WorkProgram.objects.create(
+            period=period, division=self.div, name="Prog"
+        )
+        self.task = Task.objects.create(program=program, title="T")
+        self.a = self.member("a", Membership.Role.MEMBER, self.div)
+        self.b = self.member("b", Membership.Role.MEMBER, self.div)
+        self.c = self.member("c", Membership.Role.MEMBER, self.div)
+        self.head = self.member("head", Membership.Role.DIVISION_HEAD, self.div)
+
+    def member(self, name, role, division=None):
+        user = User.objects.create_user(name, password="x")
+        return Membership.objects.create(
+            user=user, workspace=self.ws, role=role, division=division
+        )
+
+    def test_task_can_have_multiple_assignees(self):
+        self.task.assignees.set([self.a, self.b])
+        self.assertEqual(self.task.assignees.count(), 2)
+        self.assertIn(self.task, self.a.assigned_tasks.all())
+
+    def test_task_without_assignees_is_allowed(self):
+        self.assertEqual(self.task.assignees.count(), 0)
+
+    def test_can_update_task(self):
+        self.task.assignees.set([self.a, self.b])
+        self.assertTrue(can_update_task(self.a, self.task))      # assignee
+        self.assertTrue(can_update_task(self.b, self.task))      # assignee
+        self.assertTrue(can_update_task(self.head, self.task))   # kepala divisi
+        self.assertFalse(can_update_task(self.c, self.task))     # bukan assignee
+        self.assertFalse(can_update_task(None, self.task))
+
+    def test_membership_from_other_workspace_cannot_update(self):
+        other_owner = User.objects.create_user("o2", password="x")
+        other_ws = Workspace.objects.create(name="Lain", created_by=other_owner)
+        outsider = Membership.objects.create(
+            user=other_owner, workspace=other_ws, role=Membership.Role.SUPER_ADMIN
+        )
+        self.assertFalse(can_update_task(outsider, self.task))

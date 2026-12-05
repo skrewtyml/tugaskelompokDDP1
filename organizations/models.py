@@ -132,9 +132,8 @@ class Task(models.Model):
     program = models.ForeignKey(
         WorkProgram, on_delete=models.CASCADE, related_name="tasks"
     )
-    pic = models.ForeignKey(
-        Membership, null=True, blank=True,
-        on_delete=models.SET_NULL, related_name="tasks",
+    assignees = models.ManyToManyField(
+        Membership, blank=True, related_name="assigned_tasks"
     )
     title = models.CharField(max_length=150)
     description = models.TextField(blank=True)

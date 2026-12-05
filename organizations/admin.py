@@ -19,4 +19,5 @@ class WorkProgramAdmin(admin.ModelAdmin):
 
 @admin.register(Task)
 class TaskAdmin(admin.ModelAdmin):
-    list_display = ("title", "program", "pic", "status", "deadline")
+    list_display = ("title", "program", "status", "deadline")
+    filter_horizontal = ("assignees",)
