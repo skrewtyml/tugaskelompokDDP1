@@ -1,0 +1,336 @@
+
+{% extends "base.html" %}
+
+{% block title %}Task Board | OrgSpace{% endblock %}
+{% block page_name %}Task Board{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <div class="eyebrow">PROJECT MANAGEMENT / TASKS</div>
+        <h1>Task Board</h1>
+        <p>{{ program.name }}</p>
+    </div>
+
+    <a href="{% url 'programs:program_list' workspace.id %}"
+       class="btn-secondary board-back">
+        ← Work Programs
+    </a>
+</div>
+
+<!-- PROGRESS DASHBOARD -->
+<section class="task-dashboard">
+
+    <div class="dashboard-heading">
+        <div>
+            <h2>Progress Overview</h2>
+            <p>Ringkasan perkembangan program kerja.</p>
+        </div>
+        <span class="dashboard-period">{{ program.period.name }}</span>
+    </div>
+
+    <div class="task-summary-grid">
+
+        <div class="task-summary-card">
+            <span class="summary-label">TOTAL TASKS</span>
+            <strong>{{ total_tasks }}</strong>
+            <span class="summary-description">All assigned tasks</span>
+        </div>
+
+        <div class="task-summary-card">
+            <span class="summary-label">TO DO</span>
+            <strong>{{ todo_tasks }}</strong>
+            <span class="summary-description">Not started</span>
+        </div>
+
+        <div class="task-summary-card">
+            <span class="summary-label">IN PROGRESS</span>
+            <strong>{{ in_progress_tasks }}</strong>
+            <span class="summary-description">Currently working</span>
+        </div>
+
+        <div class="task-summary-card">
+            <span class="summary-label">COMPLETED</span>
+            <strong>{{ completed_tasks }}</strong>
+            <span class="summary-description">Finished tasks</span>
+        </div>
+
+    </div>
+
+    <div class="overall-progress">
+        <div class="progress-heading">
+            <div>
+                <h3>Overall Completion</h3>
+                <p>Persentase task yang telah diselesaikan.</p>
+            </div>
+            <strong>{{ progress_percentage }}%</strong>
+        </div>
+
+        <div class="progress-track">
+            <div class="progress-fill"
+                 style="width: {{ progress_percentage }}%;">
+            </div>
+        </div>
+    </div>
+
+</section>
+
+<!-- TASK BOARD HEADER -->
+<div class="task-board-heading">
+    <div>
+        <h2>Task Board</h2>
+        <p>Kelola dan pantau tugas setiap anggota.</p>
+    </div>
+
+    {% if membership.role == "super_admin" or membership.role == "executive" or membership.role == "division_head" and membership.division_id == program.division_id %}
+        <a href="{% url 'programs:task_create' workspace.id program.id %}"
+           class="btn-primary">
+            ＋ Add Task
+        </a>
+    {% endif %}
+</div>
+
+<!-- KANBAN BOARD -->
+<div class="kanban-board">
+
+    <!-- TO DO -->
+    <section class="kanban-column todo-column">
+
+        <div class="kanban-column-heading">
+            <div class="kanban-title">
+                <span class="kanban-dot todo-dot"></span>
+                <h3>To Do</h3>
+            </div>
+            <span class="kanban-count">{{ todo_tasks }}</span>
+        </div>
+
+        <div class="kanban-task-list">
+
+            {% for task in tasks %}
+                {% if task.status == "not_started" %}
+
+                    <article class="task-card">
+
+                        <div class="task-card-top">
+                            <span class="task-label todo-label">TO DO</span>
+                        </div>
+
+                        <h4>{{ task.title }}</h4>
+
+                        <p class="task-description">
+                            {{ task.description|default:"No description provided." }}
+                        </p>
+
+                        <div class="task-card-info">
+                            <span>ASSIGNEES</span>
+
+                            {% if task.assignees.exists %}
+                                <div class="assignee-list">
+                                    {% for assignee in task.assignees.all %}
+                                        <span class="assignee-name">
+                                            {{ assignee.user.get_full_name|default:assignee.user.username }}
+                                        </span>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <span class="no-assignee">Unassigned</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="task-deadline">
+                            <span>Deadline</span>
+                            <strong>{{ task.deadline|date:"d M Y"|default:"No deadline" }}</strong>
+                        </div>
+
+                        {% if task.can_update_status %}
+                            <form method="POST"
+                                  action="{% url 'programs:task_update_status' workspace.id program.id task.id %}"
+                                  class="task-status-form">
+                                {% csrf_token %}
+                                <select name="status">
+                                    <option value="not_started" selected>To Do</option>
+                                    <option value="in_progress">In Progress</option>
+                                    <option value="completed">Done</option>
+                                </select>
+                                <button type="submit">Update</button>
+                            </form>
+                        {% endif %}
+
+                        {% if membership.role == "super_admin" or membership.role == "executive" or membership.role == "division_head" and membership.division_id == program.division_id %}
+                            <div class="task-card-actions">
+                                <a href="{% url 'programs:task_edit' workspace.id program.id task.id %}">Edit</a>
+                                <a href="{% url 'programs:task_delete' workspace.id program.id task.id %}"
+                                   class="task-delete-link">Delete</a>
+                            </div>
+                        {% endif %}
+
+                    </article>
+
+                {% endif %}
+            {% endfor %}
+
+        </div>
+    </section>
+
+    <!-- IN PROGRESS -->
+    <section class="kanban-column progress-column">
+
+        <div class="kanban-column-heading">
+            <div class="kanban-title">
+                <span class="kanban-dot progress-dot"></span>
+                <h3>In Progress</h3>
+            </div>
+            <span class="kanban-count">{{ in_progress_tasks }}</span>
+        </div>
+
+        <div class="kanban-task-list">
+
+            {% for task in tasks %}
+                {% if task.status == "in_progress" %}
+
+                    <article class="task-card">
+
+                        <div class="task-card-top">
+                            <span class="task-label progress-label">IN PROGRESS</span>
+                        </div>
+
+                        <h4>{{ task.title }}</h4>
+
+                        <p class="task-description">
+                            {{ task.description|default:"No description provided." }}
+                        </p>
+
+                        <div class="task-card-info">
+                            <span>ASSIGNEES</span>
+
+                            {% if task.assignees.exists %}
+                                <div class="assignee-list">
+                                    {% for assignee in task.assignees.all %}
+                                        <span class="assignee-name">
+                                            {{ assignee.user.get_full_name|default:assignee.user.username }}
+                                        </span>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <span class="no-assignee">Unassigned</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="task-deadline">
+                            <span>Deadline</span>
+                            <strong>{{ task.deadline|date:"d M Y"|default:"No deadline" }}</strong>
+                        </div>
+
+                        {% if task.can_update_status %}
+                            <form method="POST"
+                                  action="{% url 'programs:task_update_status' workspace.id program.id task.id %}"
+                                  class="task-status-form">
+                                {% csrf_token %}
+                                <select name="status">
+                                    <option value="not_started">To Do</option>
+                                    <option value="in_progress" selected>In Progress</option>
+                                    <option value="completed">Done</option>
+                                </select>
+                                <button type="submit">Update</button>
+                            </form>
+                        {% endif %}
+
+                        {% if membership.role == "super_admin" or membership.role == "executive" or membership.role == "division_head" and membership.division_id == program.division_id %}
+                            <div class="task-card-actions">
+                                <a href="{% url 'programs:task_edit' workspace.id program.id task.id %}">Edit</a>
+                                <a href="{% url 'programs:task_delete' workspace.id program.id task.id %}"
+                                   class="task-delete-link">Delete</a>
+                            </div>
+                        {% endif %}
+
+                    </article>
+
+                {% endif %}
+            {% endfor %}
+
+        </div>
+    </section>
+
+    <!-- DONE -->
+    <section class="kanban-column done-column">
+
+        <div class="kanban-column-heading">
+            <div class="kanban-title">
+                <span class="kanban-dot done-dot"></span>
+                <h3>Done</h3>
+            </div>
+            <span class="kanban-count">{{ completed_tasks }}</span>
+        </div>
+
+        <div class="kanban-task-list">
+
+            {% for task in tasks %}
+                {% if task.status == "completed" %}
+
+                    <article class="task-card">
+
+                        <div class="task-card-top">
+                            <span class="task-label done-label">COMPLETED</span>
+                        </div>
+
+                        <h4>{{ task.title }}</h4>
+
+                        <p class="task-description">
+                            {{ task.description|default:"No description provided." }}
+                        </p>
+
+                        <div class="task-card-info">
+                            <span>ASSIGNEES</span>
+
+                            {% if task.assignees.exists %}
+                                <div class="assignee-list">
+                                    {% for assignee in task.assignees.all %}
+                                        <span class="assignee-name">
+                                            {{ assignee.user.get_full_name|default:assignee.user.username }}
+                                        </span>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <span class="no-assignee">Unassigned</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="task-deadline">
+                            <span>Deadline</span>
+                            <strong>{{ task.deadline|date:"d M Y"|default:"No deadline" }}</strong>
+                        </div>
+
+                        {% if task.can_update_status %}
+                            <form method="POST"
+                                  action="{% url 'programs:task_update_status' workspace.id program.id task.id %}"
+                                  class="task-status-form">
+                                {% csrf_token %}
+                                <select name="status">
+                                    <option value="not_started">To Do</option>
+                                    <option value="in_progress">In Progress</option>
+                                    <option value="completed" selected>Done</option>
+                                </select>
+                                <button type="submit">Update</button>
+                            </form>
+                        {% endif %}
+
+                        {% if membership.role == "super_admin" or membership.role == "executive" or membership.role == "division_head" and membership.division_id == program.division_id %}
+                            <div class="task-card-actions">
+                                <a href="{% url 'programs:task_edit' workspace.id program.id task.id %}">Edit</a>
+                                <a href="{% url 'programs:task_delete' workspace.id program.id task.id %}"
+                                   class="task-delete-link">Delete</a>
+                            </div>
+                        {% endif %}
+
+                    </article>
+
+                {% endif %}
+            {% endfor %}
+
+        </div>
+    </section>
+
+</div>
+
+{% endblock %}

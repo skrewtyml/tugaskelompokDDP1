@@ -1,0 +1,75 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+    {% if task %}Edit Task{% else %}Add Task{% endif %} | OrgSpace
+{% endblock %}
+
+{% block page_name %}
+    {% if task %}Edit Task{% else %}Add Task{% endif %}
+{% endblock %}
+
+{% block content %}
+
+<div class="form-page">
+
+    <div class="form-page-heading">
+        <div>
+            <div class="eyebrow">PROJECT MANAGEMENT / TASKS</div>
+
+            <h1>
+                {% if task %}
+                    Edit Task
+                {% else %}
+                    Add New Task
+                {% endif %}
+            </h1>
+
+            <p>
+                {% if task %}
+                    Update task details and assignments.
+                {% else %}
+                    Create a new task for your work program.
+                {% endif %}
+            </p>
+        </div>
+    </div>
+
+    <div class="form-context">
+        <span>WORK PROGRAM</span>
+        <strong>{{ program.name }}</strong>
+    </div>
+
+    <div class="form-card">
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="django-form-fields">
+                {{ form.as_p }}
+            </div>
+
+            <div class="form-actions">
+
+                <a href="{% url 'programs:task_list' workspace.id program.id %}"
+                   class="form-cancel">
+                    Cancel
+                </a>
+
+                <button type="submit" class="btn-primary">
+                    {% if task %}
+                        Save Changes
+                    {% else %}
+                        Create Task
+                    {% endif %}
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

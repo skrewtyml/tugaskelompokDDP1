@@ -1,0 +1,50 @@
+
+{% extends "base.html" %}
+
+{% block title %}Delete Work Program | OrgSpace{% endblock %}
+{% block page_name %}Delete Work Program{% endblock %}
+
+{% block content %}
+
+<div class="delete-page">
+
+    <div class="eyebrow">PROJECT MANAGEMENT / WORK PROGRAMS</div>
+
+    <div class="delete-card">
+
+        <div class="delete-icon">!</div>
+
+        <h1>Delete Work Program?</h1>
+
+        <p class="delete-description">
+            Apakah kamu yakin ingin menghapus program kerja berikut?
+        </p>
+
+        <div class="delete-target">
+            <span>WORK PROGRAM</span>
+            <strong>{{ program.name }}</strong>
+        </div>
+
+        <p class="delete-warning">
+            Tindakan ini tidak dapat dibatalkan. Data program kerja dan
+            task yang terkait dengannya dapat ikut terhapus.
+        </p>
+
+        <form method="POST" class="delete-actions">
+            {% csrf_token %}
+
+            <a href="{% url 'programs:program_list' workspace.id %}"
+               class="form-cancel">
+                Cancel
+            </a>
+
+            <button type="submit" class="btn-delete">
+                Yes, Delete
+            </button>
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}
