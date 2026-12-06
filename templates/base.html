@@ -34,43 +34,43 @@
                 </div>
             {% endif %}
 
-            
+                        
             <nav class="sidebar-nav">
 
                 <span class="nav-section-title">ORGANIZATION</span>
 
-                <a href="{% url 'home' workspace.id %}" class="nav-link">
-                    <span class="nav-icon">⌂</span>
-                    Overview
-                </a>
+                {% if workspace %}
+                    <a href="{% url 'workspace_home' workspace.id %}" class="nav-link">
+                        <span class="nav-icon">⌂</span>
+                        Overview
+                    </a>
 
-                <a href="{% url 'organization_structure' workspace.id %}" class="nav-link">
-                    <span class="nav-icon">♧</span>
-                    Organization Structure
-                </a>
+                    <a href="{% url 'organization_structure' workspace.id %}" class="nav-link">
+                        <span class="nav-icon">♧</span>
+                        Organization Structure
+                    </a>
 
-                <a href="{% url 'member_management' workspace.id %}" class="nav-link">
-                     <span class="nav-icon">♙</span>
-                    Member Management
-                </a>
+                    <a href="{% url 'member_management' workspace.id %}" class="nav-link">
+                        <span class="nav-icon">♙</span>
+                        Member Management
+                    </a>
+                {% endif %}
 
                 <span class="nav-section-title">PROJECTS & TASKS</span>
 
                 {% if workspace %}
-                    <a href="{% url 'programs:program_list' workspace.id %}"
-                    class="nav-link">
+                    <a href="{% url 'programs:program_list' workspace.id %}" class="nav-link">
                         <span class="nav-icon">▤</span>
                         Work Programs
                     </a>
                 {% endif %}
 
-                <a href="#" class="nav-link nav-link-disabled">
-                    <span class="nav-icon">▦</span>
-                    Task Board
-                    <span class="nav-soon">Select a program</span>
-                </a>
-
             </nav>
+
+            
+
+
+
 
 
             <div class="sidebar-bottom">

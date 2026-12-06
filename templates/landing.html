@@ -1,0 +1,30 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Workspaces - OrgSpace{% endblock %}
+
+{% block page_name %}My Workspaces{% endblock %}
+
+{% block content %}
+
+<h1>Welcome to OrgSpace!</h1>
+<p>Select a workspace to continue.</p>
+
+{% if memberships %}
+    <div class="workspace-list">
+        {% for membership in memberships %}
+            <div class="workspace-item">
+                <h3>{{ membership.workspace.name }}</h3>
+                <p>{{ membership.get_role_display }}</p>
+
+                <a href="{% url 'workspace_home' membership.workspace.id %}">
+                    Open Workspace
+                </a>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <p>You haven't joined any workspace yet.</p>
+{% endif %}
+
+{% endblock %}

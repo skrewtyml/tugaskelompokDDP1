@@ -1,15 +1,19 @@
 
 from django.contrib import admin
 from django.urls import path, include
+from organizations import views as organization_views
 
 
 urlpatterns = [
     path("admin/", admin.site.urls),
 
-    # Organization Management
-    path("organizations/", include("organizations.urls")),
+    # Landing Page
+    path("", organization_views.home, name="home"),
 
-    # Workspace Management
+    # Accounts
+    path("accounts/", include("accounts.urls")),
+
+    # Organization Management
     path(
         "w/<int:workspace_id>/",
         include("organizations.urls")
@@ -20,7 +24,4 @@ urlpatterns = [
         "w/<int:workspace_id>/programs/",
         include("programs.urls")
     ),
-
-    # Accounts
-    path("accounts/", include("accounts.urls")),
 ]
