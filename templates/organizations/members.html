@@ -1,127 +1,232 @@
 {% extends "base.html" %}
 
 {% block title %}Manajemen Anggota - OrgSpace{% endblock %}
+{% block page_name %}Member Management{% endblock %}
 
 {% block content %}
-<!-- Menggunakan Tailwind CSS via CDN agar tampilannya langsung rapi dan modern -->
+
 <script src="https://cdn.tailwindcss.com"></script>
 
 <div class="min-h-screen p-8 bg-slate-50 font-sans text-slate-900">
     <div class="max-w-7xl mx-auto">
-        
-        <!-- Header Halaman -->
-        <div class="flex justify-between items-center mb-6">
+
+        <!-- Header -->
+        <div class="flex flex-wrap justify-between items-center mb-6 gap-4">
+
             <div>
-                <h1 class="text-2xl font-bold text-slate-800">Manajemen Anggota Organisasi</h1>
-                <p class="text-sm text-slate-500">Kelola daftar pengurus dan anggota Open House Fasilkom UI 2027/2028.</p>
+                <h1 class="text-2xl font-bold text-slate-800">
+                    Manajemen Anggota Organisasi
+                </h1>
+
+                <p class="text-sm text-slate-500">
+                    Kelola pengurus dan anggota {{ workspace.name }}.
+                </p>
             </div>
-            <button class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-sm">
-                + Undang Anggota
+
+            {% if can_edit_members %}
+
+                <button type="button"
+                        onclick="document.getElementById('invite-panel').classList.toggle('hidden')"
+                        class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm">
+
+                    + Undang Anggota
+
+                </button>
+
+            {% endif %}
+
+        </div>
+
+        <!-- Invite Code -->
+        {% if can_edit_members %}
+
+            <div id="invite-panel"
+                 class="hidden bg-blue-50 border border-blue-200 rounded-xl p-4 mb-6">
+
+                <p class="font-bold">Workspace Invite Code</p>
+
+                <input type="text"
+                       readonly
+                       value="{{ workspace.invite_code }}"
+                       class="border rounded px-3 py-2 mt-2">
+
+                <p class="text-sm text-slate-500 mt-2">
+                    Bagikan kode ini kepada anggota untuk bergabung
+                    melalui halaman My Workspaces.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+        <!-- Search & Filter -->
+        <form method="get"
+              class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 mb-6 flex flex-wrap gap-4 items-center">
+
+            <input type="text"
+                   name="q"
+                   value="{{ search }}"
+                   placeholder="Cari nama atau email..."
+                   class="px-3 py-2 border border-slate-300 rounded-lg text-sm">
+
+            <select name="division"
+                    class="px-3 py-2 border border-slate-300 rounded-lg text-sm">
+
+                <option value="">Semua Divisi</option>
+
+                {% for division in divisions %}
+
+                    <option value="{{ division.id }}"
+                        {% if selected_division == division.id|stringformat:"s" %}
+                            selected
+                        {% endif %}>
+
+                        {{ division.name }}
+
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+            <select name="role"
+                    class="px-3 py-2 border border-slate-300 rounded-lg text-sm">
+
+                <option value="">Semua Role Sistem</option>
+
+                {% for value, label in roles %}
+
+                    <option value="{{ value }}"
+                        {% if selected_role == value %}selected{% endif %}>
+
+                        {{ label }}
+
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+            <button type="submit"
+                    class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm">
+                Filter
             </button>
-        </div>
 
-        <!-- Panel Filter & Search -->
-        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 mb-6 flex flex-wrap gap-4 items-center justify-between">
-            <div class="w-full md:w-72">
-                <input type="text" placeholder="🔍 Cari nama atau email..." class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-            </div>
-            <div class="flex gap-3">
-                <select class="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-                    <option>Semua Divisi</option>
-                    <option>Event</option>
-                    <option>Liaison Officer</option>
-                    <option>Public Relations</option>
-                    <option>DEC</option>
-                </select>
-                <select class="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-                    <option>Semua Role Sistem</option>
-                    <option>Super Admin</option>
-                    <option>Executive Board</option>
-                    <option>Division Head</option>
-                    <option>Member</option>
-                </select>
-            </div>
-        </div>
+            <a href="{% url 'member_management' workspace.id %}"
+               class="text-slate-500 text-sm">
+                Reset
+            </a>
 
-        <!-- Tabel Anggota -->
-        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        </form>
+
+        <!-- Member Table -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
+
             <table class="w-full text-left border-collapse">
+
                 <thead>
-                    <tr class="bg-slate-100 text-slate-700 text-xs font-semibold uppercase tracking-wider border-b border-slate-200">
+
+                    <tr class="bg-slate-100 text-slate-700 text-xs font-semibold uppercase">
+
                         <th class="py-3 px-4">No</th>
                         <th class="py-3 px-4">Nama Lengkap & Email</th>
-                        <th class="py-3 px-4">Bidang / Departemen</th>
                         <th class="py-3 px-4">Jabatan Spesifik</th>
                         <th class="py-3 px-4">Role Sistem</th>
                         <th class="py-3 px-4">Divisi</th>
                         <th class="py-3 px-4 text-center">Aksi</th>
+
                     </tr>
+
                 </thead>
+
                 <tbody class="divide-y divide-slate-200 text-sm">
-                    <!-- Contoh Baris 1: Super Admin -->
-                    <tr class="hover:bg-slate-50">
-                        <td class="py-3 px-4 text-slate-500">1</td>
-                        <td class="py-3 px-4">
-                            <div class="font-medium text-slate-900">Budi Santoso</div>
-                            <div class="text-xs text-slate-500">budi.s@ui.ac.id</div>
-                        </td>
-                        <td class="py-3 px-4 text-slate-600">Executive Board</td>
-                        <td class="py-3 px-4 text-slate-600">Project Officer (PO)</td>
-                        <td class="py-3 px-4">
-                            <span class="bg-red-100 text-red-700 text-xs font-bold px-2.5 py-1 rounded-full">Super Admin</span>
-                        </td>
-                        <td class="py-3 px-4 text-slate-600">-</td>
-                        <td class="py-3 px-4 text-center">
-                            <button class="text-slate-400 hover:text-blue-600 font-medium">✏️</button>
-                        </td>
-                    </tr>
-                    <!-- Contoh Baris 2: Division Head -->
-                    <tr class="hover:bg-slate-50">
-                        <td class="py-3 px-4 text-slate-500">8</td>
-                        <td class="py-3 px-4">
-                            <div class="font-medium text-slate-900">Nadya Salsabila</div>
-                            <div class="text-xs text-slate-500">nadya.s@ui.ac.id</div>
-                        </td>
-                        <td class="py-3 px-4 text-slate-600">Core</td>
-                        <td class="py-3 px-4 text-slate-600">PIC Event</td>
-                        <td class="py-3 px-4">
-                            <span class="bg-blue-100 text-blue-700 text-xs font-bold px-2.5 py-1 rounded-full">Division Head</span>
-                        </td>
-                        <td class="py-3 px-4 text-slate-600">Event</td>
-                        <td class="py-3 px-4 text-center">
-                            <button class="text-slate-400 hover:text-blue-600 font-medium">✏️</button>
-                        </td>
-                    </tr>
-                    <!-- Contoh Baris 3: Member -->
-                    <tr class="hover:bg-slate-50">
-                        <td class="py-3 px-4 text-slate-500">10</td>
-                        <td class="py-3 px-4">
-                            <div class="font-medium text-slate-900">Kevin Ardiansyah</div>
-                            <div class="text-xs text-slate-500">kevin.a@ui.ac.id</div>
-                        </td>
-                        <td class="py-3 px-4 text-slate-600">Core</td>
-                        <td class="py-3 px-4 text-slate-600">Staff Ahli Event</td>
-                        <td class="py-3 px-4">
-                            <span class="bg-green-100 text-green-700 text-xs font-bold px-2.5 py-1 rounded-full">Member</span>
-                        </td>
-                        <td class="py-3 px-4 text-slate-600">Event</td>
-                        <td class="py-3 px-4 text-center">
-                            <button class="text-slate-400 hover:text-blue-600 font-medium">✏️</button>
-                        </td>
-                    </tr>
+
+                    {% for member in members %}
+
+                        <tr class="hover:bg-slate-50">
+
+                            <td class="py-3 px-4 text-slate-500">
+                                {{ forloop.counter }}
+                            </td>
+
+                            <td class="py-3 px-4">
+
+                                <div class="font-medium text-slate-900">
+                                    {{ member.user.get_full_name|default:member.user.username }}
+                                </div>
+
+                                <div class="text-xs text-slate-500">
+                                    {{ member.user.email }}
+                                </div>
+
+                            </td>
+
+                            <td class="py-3 px-4">
+                                {{ member.position|default:"-" }}
+                            </td>
+
+                            <td class="py-3 px-4">
+
+                                <span class="text-xs font-bold px-2.5 py-1 rounded-full
+                                    {% if member.role == 'super_admin' or member.role == 'executive' %}
+                                        bg-red-100 text-red-700
+                                    {% elif member.role == 'division_head' %}
+                                        bg-blue-100 text-blue-700
+                                    {% else %}
+                                        bg-green-100 text-green-700
+                                    {% endif %}">
+
+                                    {{ member.get_role_display }}
+
+                                </span>
+
+                            </td>
+
+                            <td class="py-3 px-4">
+                                {{ member.division.name|default:"-" }}
+                            </td>
+
+                            <td class="py-3 px-4 text-center">
+
+                                {% if can_edit_members and member.id != membership.id %}
+
+                                    <a href="{% url 'member_edit' workspace.id member.id %}"
+                                       class="text-blue-600">
+                                        ✏️ Edit
+                                    </a>
+
+                                {% else %}
+
+                                    -
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="6"
+                                class="text-center py-8 text-slate-500">
+                                Tidak ada anggota ditemukan.
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
                 </tbody>
+
             </table>
-            
-            <!-- Footer Tabel / Paging -->
-            <div class="p-4 bg-slate-50 border-t border-slate-200 flex justify-between items-center text-sm text-slate-500">
-                <span>Menampilkan 3 dari 55 data anggota</span>
-                <div class="flex gap-2">
-                    <button class="px-3 py-1 border border-slate-300 rounded bg-white hover:bg-slate-100 disabled:opacity-50">Sebelumnya</button>
-                    <button class="px-3 py-1 border border-slate-300 rounded bg-white hover:bg-slate-100">Selanjutnya</button>
-                </div>
+
+            <div class="p-4 bg-slate-50 border-t text-sm text-slate-500">
+                Menampilkan {{ members|length }} anggota.
             </div>
+
         </div>
 
     </div>
 </div>
+
 {% endblock %}

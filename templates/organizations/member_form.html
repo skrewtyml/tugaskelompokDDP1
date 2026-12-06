@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Member - OrgSpace{% endblock %}
+{% block page_name %}Edit Member{% endblock %}
+
+{% block content %}
+
+<div class="os-page">
+
+    <div class="os-header">
+
+        <span class="os-eyebrow">
+            ORGANIZATION MANAGEMENT
+        </span>
+
+        <h1>Edit Member</h1>
+
+        <p>
+            Manage member roles, positions, and divisions.
+        </p>
+
+    </div>
+
+    <div class="os-card os-form-card">
+
+        <div class="os-workspace-icon">
+
+            {{ member.user.username|first|upper }}
+
+        </div>
+
+        <h3>
+            {{ member.user.get_full_name|default:member.user.username }}
+        </h3>
+
+        <p>{{ member.user.email }}</p>
+
+        <span class="os-role">
+            {{ member.get_role_display }}
+        </span>
+
+        <div class="os-card-footer">
+
+            <form method="post" class="os-form">
+
+                {% csrf_token %}
+
+                {{ form.as_p }}
+
+                <div class="os-actions">
+
+                    <button type="submit"
+                            class="os-btn os-btn-primary">
+
+                        Save Changes
+
+                    </button>
+
+                    <a href="{% url 'member_management' workspace.id %}"
+                       class="os-btn os-btn-secondary">
+
+                        Cancel
+
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

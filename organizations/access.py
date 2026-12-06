@@ -96,3 +96,9 @@ def can_update_task(membership, task):
     return can_manage(membership, task.program.division_id) or is_task_participant(
         membership, task
     )
+
+def can_manage_members(membership):
+    return (
+        membership is not None
+        and membership.role == Membership.Role.SUPER_ADMIN
+    )

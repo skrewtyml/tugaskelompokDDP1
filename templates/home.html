@@ -1,10 +1,201 @@
 {% extends "base.html" %}
-{% block title %}Beranda | OrgSpace{% endblock %}
+
+{% block title %}Overview - OrgSpace{% endblock %}
+{% block page_name %}Overview{% endblock %}
+
 {% block content %}
-  <h2>Selamat datang di OrgSpace</h2>
-  {% if user.is_authenticated %}
-    <p>Kamu masuk sebagai {{ user.first_name|default:user.username }}.</p>
-  {% else %}
-    <p><a href="{% url 'login' %}">Login</a> atau <a href="{% url 'register' %}">daftar</a> untuk mulai.</p>
-  {% endif %}
+
+<div class="os-page">
+
+    <div class="os-header">
+
+        <span class="os-eyebrow">WORKSPACE OVERVIEW</span>
+
+        <h1>{{ workspace.name }}</h1>
+
+        <p>
+            {{ workspace.description|default:"Manage your organization and monitor its activities." }}
+        </p>
+
+    </div>
+
+    <!-- Welcome Card -->
+
+    <div class="os-card">
+
+        <h2>
+            Welcome, {{ user.first_name|default:user.username }}!
+        </h2>
+
+        <p>
+            Here's an overview of your organization.
+        </p>
+
+        <span class="os-role">
+            {{ membership.get_role_display }}
+        </span>
+
+    </div>
+
+    <!-- Statistics -->
+
+    <h2 class="os-section-title">Organization Summary</h2>
+
+    <div class="os-grid">
+
+        <div class="os-card">
+
+            <span class="os-stat-label">
+                TOTAL MEMBERS
+            </span>
+
+            <div class="os-stat-number">
+                {{ member_count }}
+            </div>
+
+            <p>Registered organization members</p>
+
+        </div>
+
+        <div class="os-card">
+
+            <span class="os-stat-label">
+                TOTAL DIVISIONS
+            </span>
+
+            <div class="os-stat-number">
+                {{ division_count }}
+            </div>
+
+            <p>Divisions within this workspace</p>
+
+        </div>
+
+    </div>
+
+    <!-- Quick Access -->
+
+    <h2 class="os-section-title">Quick Access</h2>
+
+    <div class="os-grid">
+
+        <div class="os-card">
+
+            <div class="os-workspace-icon">♧</div>
+
+            <h3>Organization Structure</h3>
+
+            <p>
+                View the organizational hierarchy
+                and existing divisions.
+            </p>
+
+            <a href="{% url 'organization_structure' workspace.id %}"
+               class="os-btn os-btn-secondary os-btn-full">
+
+                View Structure →
+
+            </a>
+
+        </div>
+
+        <div class="os-card">
+
+            <div class="os-workspace-icon">♙</div>
+
+            <h3>Member Management</h3>
+
+            <p>
+                View organization members,
+                roles, and divisions.
+            </p>
+
+            <a href="{% url 'member_management' workspace.id %}"
+               class="os-btn os-btn-secondary os-btn-full">
+
+                View Members →
+
+            </a>
+
+        </div>
+
+        <div class="os-card">
+
+            <div class="os-workspace-icon">▤</div>
+
+            <h3>Work Programs</h3>
+
+            <p>
+                Explore work programs and monitor
+                task progress.
+            </p>
+
+            <a href="{% url 'programs:program_list' workspace.id %}"
+               class="os-btn os-btn-secondary os-btn-full">
+
+                View Programs →
+
+            </a>
+
+        </div>
+
+    </div>
+
+    <!-- Invite Code -->
+
+    {% if can_invite %}
+
+        <h2 class="os-section-title">Invite Members</h2>
+
+        <div class="os-card">
+
+            <h2>Workspace Invitation Code</h2>
+
+            <p>
+                Share this code with people you want
+                to invite to your organization.
+            </p>
+
+            <code class="os-invite-code"
+                  id="workspace-invite-code">
+
+                {{ workspace.invite_code }}
+
+            </code>
+
+            <button type="button"
+                    class="os-btn os-btn-primary"
+                    onclick="copyInviteCode(this)">
+
+                Copy Invite Code
+
+            </button>
+
+        </div>
+
+        <script>
+            async function copyInviteCode(button) {
+                const code = document
+                    .getElementById("workspace-invite-code")
+                    .textContent.trim();
+
+                try {
+                    await navigator.clipboard.writeText(code);
+
+                    button.textContent = "Copied!";
+
+                    setTimeout(function () {
+                        button.textContent = "Copy Invite Code";
+                    }, 2000);
+
+                } catch (error) {
+                    alert("Please copy the invitation code manually.");
+                }
+            }
+        </script>
+
+    {% endif %}
+
+</div>
+
 {% endblock %}
