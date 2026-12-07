@@ -8,6 +8,29 @@ class WorkspaceForm(forms.ModelForm):
         model = Workspace
         fields = ["name", "description"]
 
+class WorkspaceProfileForm(forms.ModelForm):
+
+    class Meta:
+        model = Workspace
+
+        fields = [
+            "name",
+            "description",
+            "banner_theme",
+        ]
+
+        widgets = {
+            "description": forms.Textarea(
+                attrs={"rows": 4}
+            ),
+            "banner_theme": forms.RadioSelect(),
+        }
+
+        labels = {
+            "name": "Organization Name",
+            "description": "Description",
+            "banner_theme": "Banner Appearance",
+        }
 
 class JoinWorkspaceForm(forms.Form):
     invite_code = forms.CharField(

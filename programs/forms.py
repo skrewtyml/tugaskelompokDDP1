@@ -54,6 +54,7 @@ class WorkProgramForm(forms.ModelForm):
                 workspace=workspace
             ).select_related("user")
 
+
 class TaskForm(forms.ModelForm):
 
     class Meta:
@@ -75,9 +76,7 @@ class TaskForm(forms.ModelForm):
             "description": forms.Textarea(
                 attrs={"rows": 4}
             ),
-            "assignees": forms.SelectMultiple(
-                attrs={"size": 5}
-            ),
+            "assignees": forms.CheckboxSelectMultiple(),
         }
 
     def __init__(self, *args, workspace=None, **kwargs):
@@ -89,3 +88,9 @@ class TaskForm(forms.ModelForm):
                     workspace=workspace
                 ).select_related("user")
             )
+
+        self.fields["assignees"].label_from_instance = (
+            lambda member:
+            f"{member.user.get_full_name() or member.user.username}"
+            f" — {member.get_role_display()}"
+        )

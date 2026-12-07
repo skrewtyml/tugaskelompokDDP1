@@ -28,4 +28,14 @@ urlpatterns = [
         views.member_edit,
         name="member_edit",
     ),
+    path(
+        "edit/",
+        views.workspace_edit,
+        name="workspace_edit",
+    ),
+    path(
+        "delete/",
+        views.workspace_delete,
+        name="workspace_delete",
+    ),
 ]

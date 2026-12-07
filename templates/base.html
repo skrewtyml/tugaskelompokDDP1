@@ -8,9 +8,12 @@
 
     <title>{% block title %}OrgSpace{% endblock %}</title>
 
+    <link rel="icon"
+          type="image/svg+xml"
+          href="{% static 'images/favicon.svg' %}">
+
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
-
 <body>
     <div class="app-layout">
 
@@ -199,13 +202,6 @@
                     <strong>{% block page_name %}Overview{% endblock %}</strong>
                 </div>
 
-                <div class="topbar-user">
-                    {% if user.is_authenticated %}
-                        {{ user.first_name|default:user.username }}
-                    {% else %}
-                        Guest
-                    {% endif %}
-                </div>
             </header>
 
                 <main class="main-content">

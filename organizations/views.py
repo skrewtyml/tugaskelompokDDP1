@@ -12,6 +12,7 @@ from .forms import (
     JoinWorkspaceForm,
     DivisionForm,
     MembershipForm,
+    WorkspaceProfileForm,
 )
 from .access import (
     get_workspace_and_membership,
@@ -104,14 +105,86 @@ def workspace_home(request, workspace_id):
         request, workspace_id
     )
 
+    period = workspace.periods.filter(
+        is_active=True
+    ).order_by("-id").first()
+
     return render(request, "home.html", {
         "workspace": workspace,
         "membership": membership,
+        "period": period,
         "member_count": workspace.memberships.count(),
         "division_count": workspace.divisions.count(),
         "can_invite": can_manage_members(membership),
+        "can_edit_workspace": can_manage_members(membership),
     })
 
+@login_required
+def workspace_edit(request, workspace_id):
+    workspace, membership = get_workspace_and_membership(
+        request, workspace_id
+    )
+
+    if not can_manage_members(membership):
+        raise PermissionDenied
+
+    form = WorkspaceProfileForm(
+        request.POST if request.method == "POST" else None,
+        instance=workspace,
+    )
+
+    if request.method == "POST" and form.is_valid():
+        form.save()
+
+        messages.success(
+            request,
+            "Profil workspace berhasil diperbarui."
+        )
+
+        return redirect(
+            "workspace_home",
+            workspace_id=workspace.id,
+        )
+
+    return render(request, "organizations/workspace_edit.html", {
+        "workspace": workspace,
+        "membership": membership,
+        "form": form,
+    })
+
+
+@login_required
+@require_POST
+def workspace_delete(request, workspace_id):
+    workspace, membership = get_workspace_and_membership(
+        request, workspace_id
+    )
+
+    if not can_manage_members(membership):
+        raise PermissionDenied
+
+    confirmation = request.POST.get("confirmation", "")
+
+    if confirmation != workspace.name:
+        messages.error(
+            request,
+            "Nama workspace tidak sesuai."
+        )
+
+        return redirect(
+            "workspace_edit",
+            workspace_id=workspace.id,
+        )
+
+    workspace_name = workspace.name
+    workspace.delete()
+
+    messages.success(
+        request,
+        f"Workspace '{workspace_name}' berhasil dihapus."
+    )
+
+    return redirect("home")
 
 @login_required
 def organization_structure(request, workspace_id):

@@ -6,73 +6,113 @@
 {% block content %}
 
 <div class="os-page">
+    <!-- ORGANIZATION PROFILE -->
 
-    <div class="os-header">
+    <section class="workspace-profile theme-{{ workspace.banner_theme }}">
 
-        <span class="os-eyebrow">WORKSPACE OVERVIEW</span>
+        <div class="workspace-profile-banner"></div>
 
-        <h1>{{ workspace.name }}</h1>
+        <div class="workspace-profile-body">
 
-        <p>
-            {{ workspace.description|default:"Manage your organization and monitor its activities." }}
-        </p>
+            <!-- ORGANIZATION IDENTITY -->
 
-    </div>
+            <div class="workspace-profile-identity">
 
-    <!-- Welcome Card -->
+                <div class="workspace-profile-avatar">
+                    {{ workspace.name|first|upper }}
+                </div>
 
-    <div class="os-card">
+                <div class="workspace-profile-heading">
 
-        <h2>
-            Welcome, {{ user.first_name|default:user.username }}!
-        </h2>
+                    <h1>{{ workspace.name }}</h1>
 
-        <p>
-            Here's an overview of your organization.
-        </p>
+                    {% if period %}
+                        <span class="os-role">
+                            {{ period.name }}
+                        </span>
+                    {% endif %}
 
-        <span class="os-role">
-            {{ membership.get_role_display }}
-        </span>
+                </div>
 
-    </div>
+                {% if can_edit_workspace %}
 
-    <!-- Statistics -->
+                    <a href="{% url 'workspace_edit' workspace.id %}"
+                    class="workspace-edit-button">
 
-    <h2 class="os-section-title">Organization Summary</h2>
+                        <svg width="16" height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round">
 
-    <div class="os-grid">
+                            <path d="m16 3 5 5L8 21H3v-5Z"/>
+                            <path d="m14 5 5 5"/>
 
-        <div class="os-card">
+                        </svg>
 
-            <span class="os-stat-label">
-                TOTAL MEMBERS
-            </span>
+                        Edit Profile
 
-            <div class="os-stat-number">
-                {{ member_count }}
+                    </a>
+
+                {% endif %}
+
             </div>
 
-            <p>Registered organization members</p>
+            <!-- PROFILE INFORMATION -->
+
+            <div class="workspace-profile-details">
+
+                <div class="workspace-profile-about">
+
+                    <span class="workspace-profile-label">
+                        ABOUT ORGANIZATION
+                    </span>
+
+                    <p>{{ workspace.description|default:"No organization description yet." }}</p>
+
+                    <span class="os-role">
+                        {{ membership.get_role_display }}
+                    </span>
+
+                </div>
+
+                <!-- SUMMARY -->
+
+                <div class="workspace-profile-summary">
+
+                    <span class="workspace-profile-label">
+                        ORGANIZATION SUMMARY
+                    </span>
+
+                    <div class="workspace-summary-grid">
+
+                        <div class="workspace-summary-item">
+
+                            <span>Total Members</span>
+
+                            <strong>{{ member_count }}</strong>
+
+                        </div>
+
+                        <div class="workspace-summary-item">
+
+                            <span>Total Divisions</span>
+
+                            <strong>{{ division_count }}</strong>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
 
         </div>
 
-        <div class="os-card">
-
-            <span class="os-stat-label">
-                TOTAL DIVISIONS
-            </span>
-
-            <div class="os-stat-number">
-                {{ division_count }}
-            </div>
-
-            <p>Divisions within this workspace</p>
-
-        </div>
-
-    </div>
-
+    </section>
     <!-- Quick Access -->
 
     <h2 class="os-section-title">Quick Access</h2>
@@ -81,7 +121,19 @@
 
         <div class="os-card">
 
-            <div class="os-workspace-icon">♧</div>
+            <div class="os-workspace-icon">
+                <svg viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.7"
+                    stroke-linecap="round" stroke-linejoin="round"
+                    aria-hidden="true">
+
+                    <rect x="9" y="2" width="6" height="6" rx="1"/>
+                    <rect x="2" y="16" width="6" height="6" rx="1"/>
+                    <rect x="16" y="16" width="6" height="6" rx="1"/>
+                    <path d="M12 8v4M5 16v-4h14v4"/>
+
+                </svg>
+            </div>
 
             <h3>Organization Structure</h3>
 
@@ -101,7 +153,19 @@
 
         <div class="os-card">
 
-            <div class="os-workspace-icon">♙</div>
+            <div class="os-workspace-icon">
+                <svg viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.7"
+                    stroke-linecap="round" stroke-linejoin="round"
+                    aria-hidden="true">
+
+                    <circle cx="9" cy="7" r="4"/>
+                    <path d="M2 21v-2a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v2"/>
+                    <path d="M17 3a4 4 0 0 1 0 8"/>
+                    <path d="M22 21v-2a6 6 0 0 0-4-5.7"/>
+
+                </svg>
+            </div>
 
             <h3>Member Management</h3>
 
@@ -121,7 +185,18 @@
 
         <div class="os-card">
 
-            <div class="os-workspace-icon">▤</div>
+            <div class="os-workspace-icon">
+                <svg viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.7"
+                    stroke-linecap="round" stroke-linejoin="round"
+                    aria-hidden="true">
+
+                    <rect x="5" y="4" width="14" height="18" rx="2"/>
+                    <rect x="9" y="2" width="6" height="4" rx="1"/>
+                    <path d="M9 11h6M9 15h6M9 19h4"/>
+
+                </svg>
+            </div>
 
             <h3>Work Programs</h3>
 

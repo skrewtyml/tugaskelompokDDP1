@@ -26,32 +26,80 @@
 
             {% for item in memberships %}
 
-                <div class="os-card">
+                <article class="workspace-mini-card theme-{{ item.workspace.banner_theme }}">
 
-                    <div class="os-workspace-icon">
-                        {{ item.workspace.name|first|upper }}
+                    <!-- Banner -->
+                    <div class="workspace-mini-banner"></div>
+
+                    <div class="workspace-mini-body">
+
+                        <!-- Avatar -->
+                        <div class="workspace-mini-avatar">
+                            {{ item.workspace.name|first|upper }}
+                        </div>
+
+                        <!-- Workspace Name -->
+                        <h3 class="workspace-mini-name">
+                            {{ item.workspace.name }}
+                        </h3>
+
+                        <!-- Role -->
+                        <div class="workspace-mini-role">
+
+                            <span class="os-role">
+                                {{ item.get_role_display }}
+                            </span>
+
+                        </div>
+
+                        <!-- Description -->
+                        <p class="workspace-mini-description">{{ item.workspace.description|default:"No description provided."|truncatewords:20 }}</p>
+
+                        <!-- Card Actions -->
+                        <div class="workspace-mini-footer">
+
+                            <a href="{% url 'workspace_home' item.workspace.id %}"
+                               class="os-btn os-btn-secondary os-btn-full">
+
+                                Open Workspace →
+
+                            </a>
+
+                            {% if item.role == "super_admin" %}
+
+                                <a href="{% url 'workspace_edit' item.workspace.id %}"
+                                   class="workspace-mini-settings"
+                                   title="Workspace Settings"
+                                   aria-label="Edit workspace settings">
+
+                                    <svg viewBox="0 0 24 24"
+                                         fill="none"
+                                         stroke="currentColor"
+                                         stroke-width="1.7"
+                                         stroke-linecap="round"
+                                         stroke-linejoin="round"
+                                         aria-hidden="true">
+
+                                        <circle cx="12" cy="12" r="3"/>
+
+                                        <path d="M12 2v3M12 19v3
+                                                 M2 12h3M19 12h3
+                                                 M5 5l2 2M17 17l2 2
+                                                 M5 19l2-2M17 7l2-2"/>
+
+                                        <circle cx="12" cy="12" r="7"/>
+
+                                    </svg>
+
+                                </a>
+
+                            {% endif %}
+
+                        </div>
+
                     </div>
 
-                    <h3>{{ item.workspace.name }}</h3>
-
-                    <span class="os-role">
-                        {{ item.get_role_display }}
-                    </span>
-
-                    <p>
-                        {{ item.workspace.description|default:"No description provided."|truncatewords:20 }}
-                    </p>
-
-                    <div class="os-card-footer">
-
-                        <a href="{% url 'workspace_home' item.workspace.id %}"
-                           class="os-btn os-btn-secondary os-btn-full">
-                            Open Workspace →
-                        </a>
-
-                    </div>
-
-                </div>
+                </article>
 
             {% empty %}
 

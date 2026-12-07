@@ -1,23 +1,48 @@
 
 {% extends "base.html" %}
 
-{% block title %}Task Board | OrgSpace{% endblock %}
+{% block title %}{{ program.name }} | OrgSpace{% endblock %}
 {% block page_name %}Task Board{% endblock %}
 
 {% block content %}
 
+
 <div class="page-heading">
+
     <div>
-        <div class="eyebrow">PROJECT MANAGEMENT / TASKS</div>
-        <h1>Task Board</h1>
-        <p>{{ program.name }}</p>
+
+        <div class="eyebrow">
+            PROJECT MANAGEMENT / TASKS
+        </div>
+
+        <h1>{{ program.name }}</h1>
+
+        <p>Kelola dan pantau perkembangan program kerja.</p>
+
     </div>
 
     <a href="{% url 'programs:program_list' workspace.id %}"
-       class="btn-secondary board-back">
-        ← Work Programs
+       class="board-back">
+
+        <svg width="16" height="16"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2"
+             stroke-linecap="round"
+             stroke-linejoin="round">
+
+            <path d="m12 19-7-7 7-7"/>
+            <path d="M5 12h14"/>
+
+        </svg>
+
+        Work Programs
+
     </a>
+
 </div>
+
 
 <!-- PROGRESS DASHBOARD -->
 <section class="task-dashboard">
@@ -67,11 +92,11 @@
             <strong>{{ progress_percentage }}%</strong>
         </div>
 
-        <div class="progress-track">
-            <div class="progress-fill"
-                 style="width: {{ progress_percentage }}%;">
-            </div>
-        </div>
+        <progress class="progress-track"
+                value="{{ progress_percentage }}"
+                max="100"
+                aria-label="Overall Completion">
+        </progress>
     </div>
 
 </section>
