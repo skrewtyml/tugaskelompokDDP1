@@ -1,0 +1,67 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}OrgSpace{% endblock %}</title>
+    <link rel="icon"
+      type="image/svg+xml"
+      href="{% static 'images/favicon.svg' %}">
+
+    <link rel="stylesheet"
+          href="{% static 'css/style.css' %}">
+</head>
+
+<body class="auth-body">
+
+    <div class="auth-layout">
+
+        <aside class="auth-brand-panel">
+
+            <div class="auth-brand">
+                <div class="brand-icon">O</div>
+                <span>OrgSpace</span>
+            </div>
+
+            <div class="auth-brand-content">
+
+                <h1>Your organization.<br>One workspace.</h1>
+
+                <p>
+                    Manage your members, organize work
+                    programs, and collaborate with your team.
+                </p>
+
+            </div>
+
+            <div class="auth-brand-footer">
+                OrgSpace — Organization Management
+            </div>
+
+        </aside>
+
+        <main class="auth-main">
+
+            <div class="auth-form-container">
+
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="message {{ message.tags }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                {% block content %}{% endblock %}
+
+            </div>
+
+        </main>
+
+    </div>
+
+</body>
+</html>

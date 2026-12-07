@@ -13,10 +13,12 @@
         <p>Kelola dan pantau seluruh program kerja organisasi.</p>
     </div>
 
+    {% if can_create_program %}
     <a href="{% url 'programs:program_create' workspace.id %}"
        class="btn-primary">
         <span>＋</span> Add Work Program
     </a>
+    {% endif %}
 </div>
 
 <div class="program-summary">

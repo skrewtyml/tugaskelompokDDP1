@@ -48,6 +48,10 @@ def program_list(request, workspace_id):
         "workspace": workspace,
         "programs": programs,
         "membership": membership,
+        "can_create_program": can_manage(
+            membership,
+            division_id=membership.division_id,
+        ),
     }
 
     return render(
@@ -61,6 +65,9 @@ def program_create(request, workspace_id):
     workspace, membership = get_workspace_and_membership(
         request, workspace_id
     )
+
+    if not can_manage(membership, division_id=membership.division_id):
+        raise PermissionDenied
 
     # 2. Membuat form berdasarkan workspace
     form = WorkProgramForm(
@@ -132,6 +139,13 @@ def program_edit(request, workspace_id, program_id):
         id=program_id
     )
 
+    # Memastikan user punya izin mengedit program
+    if not can_manage(
+        membership,
+        division_id=program.division_id,
+    ):
+        raise PermissionDenied
+
     # 3. Membuat form dengan data program yang sudah ada
     form = WorkProgramForm(
         request.POST or None,
@@ -202,13 +216,13 @@ def program_delete(request, workspace_id, program_id):
     )
 
     # 3. Memastikan user punya izin menghapus
-    if request.method == "POST":
-        if not can_manage(
-            membership,
-            division_id=program.division_id,
-        ):
-            raise PermissionDenied
+    if not can_manage(
+        membership,
+        division_id=program.division_id,
+    ):
+        raise PermissionDenied
 
+    if request.method == "POST":
         program_name = program.name
         program.delete()
 

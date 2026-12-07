@@ -1,30 +1,207 @@
-
 {% extends "base.html" %}
 
 {% block title %}My Workspaces - OrgSpace{% endblock %}
-
 {% block page_name %}My Workspaces{% endblock %}
 
 {% block content %}
 
-<h1>Welcome to OrgSpace!</h1>
-<p>Select a workspace to continue.</p>
+<div class="os-page">
 
-{% if memberships %}
-    <div class="workspace-list">
-        {% for membership in memberships %}
-            <div class="workspace-item">
-                <h3>{{ membership.workspace.name }}</h3>
-                <p>{{ membership.get_role_display }}</p>
+    <div class="os-header">
+        <span class="os-eyebrow">WORKSPACE MANAGEMENT</span>
 
-                <a href="{% url 'workspace_home' membership.workspace.id %}">
-                    Open Workspace
-                </a>
-            </div>
-        {% endfor %}
+        <h1>My Workspaces</h1>
+
+        <p>
+            Create, join, and manage your organizations
+            in one place.
+        </p>
     </div>
-{% else %}
-    <p>You haven't joined any workspace yet.</p>
-{% endif %}
+
+    {% if user.is_authenticated %}
+
+        <h2 class="os-section-title">Your Workspaces</h2>
+
+        <div class="os-grid">
+
+            {% for item in memberships %}
+
+                <article class="workspace-mini-card theme-{{ item.workspace.banner_theme }}">
+
+                    <!-- Banner -->
+                    <div class="workspace-mini-banner"></div>
+
+                    <div class="workspace-mini-body">
+
+                        <!-- Avatar -->
+                        <div class="workspace-mini-avatar">
+                            {{ item.workspace.name|first|upper }}
+                        </div>
+
+                        <!-- Workspace Name -->
+                        <h3 class="workspace-mini-name">
+                            {{ item.workspace.name }}
+                        </h3>
+
+                        <!-- Role -->
+                        <div class="workspace-mini-role">
+
+                            <span class="os-role">
+                                {{ item.get_role_display }}
+                            </span>
+
+                        </div>
+
+                        <!-- Description -->
+                        <p class="workspace-mini-description">{{ item.workspace.description|default:"No description provided."|truncatewords:20 }}</p>
+
+                        <!-- Card Actions -->
+                        <div class="workspace-mini-footer">
+
+                            <a href="{% url 'workspace_home' item.workspace.id %}"
+                               class="os-btn os-btn-secondary os-btn-full">
+
+                                Open Workspace →
+
+                            </a>
+
+                            {% if item.role == "super_admin" %}
+
+                                <a href="{% url 'workspace_edit' item.workspace.id %}"
+                                   class="workspace-mini-settings"
+                                   title="Workspace Settings"
+                                   aria-label="Edit workspace settings">
+
+                                    <svg viewBox="0 0 24 24"
+                                         fill="none"
+                                         stroke="currentColor"
+                                         stroke-width="1.7"
+                                         stroke-linecap="round"
+                                         stroke-linejoin="round"
+                                         aria-hidden="true">
+
+                                        <circle cx="12" cy="12" r="3"/>
+
+                                        <path d="M12 2v3M12 19v3
+                                                 M2 12h3M19 12h3
+                                                 M5 5l2 2M17 17l2 2
+                                                 M5 19l2-2M17 7l2-2"/>
+
+                                        <circle cx="12" cy="12" r="7"/>
+
+                                    </svg>
+
+                                </a>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+            {% empty %}
+
+                <div class="os-empty">
+                    You haven't joined any workspace yet.
+                    Create or join one to get started.
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        <h2 class="os-section-title">Get Started</h2>
+
+        <div class="os-grid-two">
+
+            <!-- Create Workspace -->
+
+            <div class="os-card">
+
+                <h2>Create Workspace</h2>
+
+                <p>
+                    Start a new workspace for your organization.
+                </p>
+
+                <form method="post"
+                      action="{% url 'workspace_create' %}"
+                      class="os-form">
+
+                    {% csrf_token %}
+
+                    {{ workspace_form.as_p }}
+
+                    <button type="submit"
+                            class="os-btn os-btn-primary os-btn-full">
+                        + Create Workspace
+                    </button>
+
+                </form>
+
+            </div>
+
+            <!-- Join Workspace -->
+
+            <div class="os-card">
+
+                <h2>Join Workspace</h2>
+
+                <p>
+                    Enter an invitation code to join
+                    an existing organization.
+                </p>
+
+                <form method="post"
+                      action="{% url 'workspace_join' %}"
+                      class="os-form">
+
+                    {% csrf_token %}
+
+                    {{ join_form.as_p }}
+
+                    <button type="submit"
+                            class="os-btn os-btn-primary os-btn-full">
+                        Join Workspace →
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    {% else %}
+
+        <div class="os-card">
+
+            <h2>Welcome to OrgSpace!</h2>
+
+            <p>
+                Login or register to start managing
+                your organization.
+            </p>
+
+            <div class="os-actions">
+
+                <a href="{% url 'login' %}"
+                   class="os-btn os-btn-primary">
+                    Login
+                </a>
+
+                <a href="{% url 'register' %}"
+                   class="os-btn os-btn-secondary">
+                    Register
+                </a>
+
+            </div>
+
+        </div>
+
+    {% endif %}
+
+</div>
 
 {% endblock %}

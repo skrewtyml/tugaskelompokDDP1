@@ -10,6 +10,18 @@ urlpatterns = [
     # Landing Page
     path("", organization_views.home, name="home"),
 
+    path(
+    "workspaces/create/",
+    organization_views.workspace_create,
+    name="workspace_create",
+    
+    ),
+    path(
+        "workspaces/join/",
+        organization_views.workspace_join,
+        name="workspace_join",
+    ),
+    
     # Accounts
     path("accounts/", include("accounts.urls")),
 

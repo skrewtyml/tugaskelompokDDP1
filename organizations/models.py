@@ -21,8 +21,24 @@ class Workspace(models.Model):
     )
     created_at = models.DateTimeField(auto_now_add=True)
 
+    class BannerTheme(models.TextChoices):
+        OCEAN = "ocean", "Ocean"
+        FOREST = "forest", "Forest"
+        SUNSET = "sunset", "Sunset"
+        VIOLET = "violet", "Violet"
+        SLATE = "slate", "Slate"
+        ROSE = "rose", "Rose"
+
+    banner_theme = models.CharField(
+        max_length=20,
+        choices=BannerTheme.choices,
+        default=BannerTheme.OCEAN,
+    )
+
     def __str__(self):
         return self.name
+
+    
 
 class Division(models.Model):
     workspace = models.ForeignKey(
