@@ -1,4 +1,21 @@
+# Virtual environment
 venv/
+.venv/
+
+# Environment variables
 .env
+.env.*
+!.env.example
+
+# Local database
 db.sqlite3
+
+# Python cache
 __pycache__/
+*.pyc
+
+# Collected static files
+staticfiles/
+
+# Vercel
+.vercel/
