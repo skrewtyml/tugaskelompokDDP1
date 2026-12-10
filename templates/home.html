@@ -1,10 +1,276 @@
 {% extends "base.html" %}
-{% block title %}Beranda | OrgSpace{% endblock %}
+
+{% block title %}Overview - OrgSpace{% endblock %}
+{% block page_name %}Overview{% endblock %}
+
 {% block content %}
-  <h2>Selamat datang di OrgSpace</h2>
-  {% if user.is_authenticated %}
-    <p>Kamu masuk sebagai {{ user.first_name|default:user.username }}.</p>
-  {% else %}
-    <p><a href="{% url 'login' %}">Login</a> atau <a href="{% url 'register' %}">daftar</a> untuk mulai.</p>
-  {% endif %}
+
+<div class="os-page">
+    <!-- ORGANIZATION PROFILE -->
+
+    <section class="workspace-profile theme-{{ workspace.banner_theme }}">
+
+        <div class="workspace-profile-banner"></div>
+
+        <div class="workspace-profile-body">
+
+            <!-- ORGANIZATION IDENTITY -->
+
+            <div class="workspace-profile-identity">
+
+                <div class="workspace-profile-avatar">
+                    {{ workspace.name|first|upper }}
+                </div>
+
+                <div class="workspace-profile-heading">
+
+                    <h1>{{ workspace.name }}</h1>
+
+                    {% if period %}
+                        <span class="os-role">
+                            {{ period.name }}
+                        </span>
+                    {% endif %}
+
+                </div>
+
+                {% if can_edit_workspace %}
+
+                    <a href="{% url 'workspace_edit' workspace.id %}"
+                    class="workspace-edit-button">
+
+                        <svg width="16" height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round">
+
+                            <path d="m16 3 5 5L8 21H3v-5Z"/>
+                            <path d="m14 5 5 5"/>
+
+                        </svg>
+
+                        Edit Profile
+
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+            <!-- PROFILE INFORMATION -->
+
+            <div class="workspace-profile-details">
+
+                <div class="workspace-profile-about">
+
+                    <span class="workspace-profile-label">
+                        ABOUT ORGANIZATION
+                    </span>
+
+                    <p>{{ workspace.description|default:"No organization description yet." }}</p>
+
+                    <span class="os-role">
+                        {{ membership.get_role_display }}
+                    </span>
+
+                </div>
+
+                <!-- SUMMARY -->
+
+                <div class="workspace-profile-summary">
+
+                    <span class="workspace-profile-label">
+                        ORGANIZATION SUMMARY
+                    </span>
+
+                    <div class="workspace-summary-grid">
+
+                        <div class="workspace-summary-item">
+
+                            <span>Total Members</span>
+
+                            <strong>{{ member_count }}</strong>
+
+                        </div>
+
+                        <div class="workspace-summary-item">
+
+                            <span>Total Divisions</span>
+
+                            <strong>{{ division_count }}</strong>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+    <!-- Quick Access -->
+
+    <h2 class="os-section-title">Quick Access</h2>
+
+    <div class="os-grid">
+
+        <div class="os-card">
+
+            <div class="os-workspace-icon">
+                <svg viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.7"
+                    stroke-linecap="round" stroke-linejoin="round"
+                    aria-hidden="true">
+
+                    <rect x="9" y="2" width="6" height="6" rx="1"/>
+                    <rect x="2" y="16" width="6" height="6" rx="1"/>
+                    <rect x="16" y="16" width="6" height="6" rx="1"/>
+                    <path d="M12 8v4M5 16v-4h14v4"/>
+
+                </svg>
+            </div>
+
+            <h3>Organization Structure</h3>
+
+            <p>
+                View the organizational hierarchy
+                and existing divisions.
+            </p>
+
+            <a href="{% url 'organization_structure' workspace.id %}"
+               class="os-btn os-btn-secondary os-btn-full">
+
+                View Structure →
+
+            </a>
+
+        </div>
+
+        <div class="os-card">
+
+            <div class="os-workspace-icon">
+                <svg viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.7"
+                    stroke-linecap="round" stroke-linejoin="round"
+                    aria-hidden="true">
+
+                    <circle cx="9" cy="7" r="4"/>
+                    <path d="M2 21v-2a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v2"/>
+                    <path d="M17 3a4 4 0 0 1 0 8"/>
+                    <path d="M22 21v-2a6 6 0 0 0-4-5.7"/>
+
+                </svg>
+            </div>
+
+            <h3>Member Management</h3>
+
+            <p>
+                View organization members,
+                roles, and divisions.
+            </p>
+
+            <a href="{% url 'member_management' workspace.id %}"
+               class="os-btn os-btn-secondary os-btn-full">
+
+                View Members →
+
+            </a>
+
+        </div>
+
+        <div class="os-card">
+
+            <div class="os-workspace-icon">
+                <svg viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.7"
+                    stroke-linecap="round" stroke-linejoin="round"
+                    aria-hidden="true">
+
+                    <rect x="5" y="4" width="14" height="18" rx="2"/>
+                    <rect x="9" y="2" width="6" height="4" rx="1"/>
+                    <path d="M9 11h6M9 15h6M9 19h4"/>
+
+                </svg>
+            </div>
+
+            <h3>Work Programs</h3>
+
+            <p>
+                Explore work programs and monitor
+                task progress.
+            </p>
+
+            <a href="{% url 'programs:program_list' workspace.id %}"
+               class="os-btn os-btn-secondary os-btn-full">
+
+                View Programs →
+
+            </a>
+
+        </div>
+
+    </div>
+
+    <!-- Invite Code -->
+
+    {% if can_invite %}
+
+        <h2 class="os-section-title">Invite Members</h2>
+
+        <div class="os-card">
+
+            <h2>Workspace Invitation Code</h2>
+
+            <p>
+                Share this code with people you want
+                to invite to your organization.
+            </p>
+
+            <code class="os-invite-code"
+                  id="workspace-invite-code">
+
+                {{ workspace.invite_code }}
+
+            </code>
+
+            <button type="button"
+                    class="os-btn os-btn-primary"
+                    onclick="copyInviteCode(this)">
+
+                Copy Invite Code
+
+            </button>
+
+        </div>
+
+        <script>
+            async function copyInviteCode(button) {
+                const code = document
+                    .getElementById("workspace-invite-code")
+                    .textContent.trim();
+
+                try {
+                    await navigator.clipboard.writeText(code);
+
+                    button.textContent = "Copied!";
+
+                    setTimeout(function () {
+                        button.textContent = "Copy Invite Code";
+                    }, 2000);
+
+                } catch (error) {
+                    alert("Please copy the invitation code manually.");
+                }
+            }
+        </script>
+
+    {% endif %}
+
+</div>
+
 {% endblock %}

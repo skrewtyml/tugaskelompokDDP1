@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Organization | OrgSpace{% endblock %}
+{% block page_name %}Edit Organization{% endblock %}
+
+{% block content %}
+
+<div class="form-page">
+
+    <div class="form-page-heading">
+
+        <div>
+
+            <div class="eyebrow">
+                ORGANIZATION / SETTINGS
+            </div>
+
+            <h1>Edit Organization Profile</h1>
+
+            <p>
+                Manage your organization's information.
+            </p>
+
+        </div>
+
+    </div>
+
+    <div class="form-context">
+
+        <span>CURRENT WORKSPACE</span>
+
+        <strong>{{ workspace.name }}</strong>
+
+    </div>
+
+    <!-- EDIT PROFILE -->
+
+    <div class="form-card">
+
+        <form method="post">
+
+            {% csrf_token %}
+
+    <div class="django-form-fields">
+
+        {{ form.non_field_errors }}
+
+        <p>
+            {{ form.name.label_tag }}
+            {{ form.name }}
+            {{ form.name.errors }}
+        </p>
+
+        <p>
+            {{ form.description.label_tag }}
+            {{ form.description }}
+            {{ form.description.errors }}
+        </p>
+
+        <fieldset class="banner-theme-field">
+
+            <legend>Banner Appearance</legend>
+
+            <p class="banner-theme-description">
+                Choose a color theme for your organization.
+            </p>
+
+            {{ form.banner_theme.errors }}
+
+            <div class="banner-theme-grid">
+
+                {% for radio in form.banner_theme %}
+
+                    <label class="banner-theme-option">
+
+                        {{ radio.tag }}
+
+                        <span class="banner-theme-swatch
+                                    theme-{{ radio.data.value }}">
+                        </span>
+
+                        <span class="banner-theme-name">
+                            {{ radio.choice_label }}
+                        </span>
+
+                    </label>
+
+                {% endfor %}
+
+            </div>
+
+        </fieldset>
+
+    </div>
+
+            <div class="form-actions">
+
+                <a href="{% url 'workspace_home' workspace.id %}"
+                   class="form-cancel">
+
+                    Cancel
+
+                </a>
+
+                <button type="submit" class="btn-primary">
+
+                    Save Changes
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <!-- DANGER ZONE -->
+
+    <section class="workspace-danger-zone">
+
+        <h2>Danger Zone</h2>
+
+        <h3>Delete Workspace</h3>
+
+        <p>
+            Permanently delete this workspace, including
+            its divisions, memberships, work programs,
+            and tasks. This action cannot be undone.
+        </p>
+
+        <form method="post"
+              action="{% url 'workspace_delete' workspace.id %}">
+
+            {% csrf_token %}
+
+            <label for="delete-confirmation">
+
+                Type <strong>{{ workspace.name }}</strong>
+                to confirm deletion.
+
+            </label>
+
+            <input type="text"
+                   id="delete-confirmation"
+                   name="confirmation"
+                   placeholder="Enter workspace name"
+                   autocomplete="off"
+                   required>
+
+            <div class="workspace-danger-actions">
+
+                <button type="submit"
+                        class="workspace-delete-button">
+
+                    Delete Workspace
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</div>
+
+{% endblock %}

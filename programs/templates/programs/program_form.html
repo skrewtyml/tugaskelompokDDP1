@@ -1,0 +1,92 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+    {% if program %}Edit Work Program{% else %}Add Work Program{% endif %} | OrgSpace
+{% endblock %}
+
+{% block page_name %}
+    {% if program %}Edit Work Program{% else %}Add Work Program{% endif %}
+{% endblock %}
+
+{% block content %}
+
+<div class="form-page">
+
+    <div class="form-page-heading">
+        <div>
+            <div class="eyebrow">PROJECT MANAGEMENT / WORK PROGRAMS</div>
+
+            <h1>
+                {% if program %}
+                    Edit Work Program
+                {% else %}
+                    Add Work Program
+                {% endif %}
+            </h1>
+
+            <p>
+                {% if program %}
+                    Update the details of your work program.
+                {% else %}
+                    Tambahkan program kerja baru ke organisasi.
+                {% endif %}
+            </p>
+        </div>
+    </div>
+
+    <div class="form-card">
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            {% for field in form %}
+                <div class="form-group">
+
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <small class="field-help">
+                            {{ field.help_text }}
+                        </small>
+                    {% endif %}
+
+                    {% for error in field.errors %}
+                        <p class="error-message">
+                            {{ error }}
+                        </p>
+                    {% endfor %}
+
+                </div>
+            {% endfor %}
+
+            <div class="form-actions">
+
+                <a href="{% url 'programs:program_list' workspace.id %}"
+                   class="form-cancel">
+                    Cancel
+                </a>
+
+                <button type="submit" class="btn-primary">
+                    {% if program %}
+                        Save Changes
+                    {% else %}
+                        Create Work Program
+                    {% endif %}
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

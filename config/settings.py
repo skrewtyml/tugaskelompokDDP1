@@ -13,23 +13,71 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 from pathlib import Path
 import os
 import dj_database_url
+<<<<<<< HEAD
+=======
+from dotenv import load_dotenv
+>>>>>>> 5b48c0b0d5844efb8887b82552b6f09cf8652d61
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+load_dotenv(BASE_DIR / ".env")
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
+IS_VERCEL = os.getenv("VERCEL") == "1"
+
+DEBUG = (
+    os.getenv("DJANGO_DEBUG", "1") == "1"
+    and not IS_VERCEL
+)
+
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "dev-only-insecure-key")
+IS_VERCEL = os.getenv("VERCEL") == "1"
 
+DEBUG = (
+    os.getenv("DJANGO_DEBUG", "1") == "1"
+    and not IS_VERCEL
+)
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
 
+<<<<<<< HEAD
 ALLOWED_HOSTS = ['localhost', '127.0.0.1', '.vercel.app']
+=======
+if not SECRET_KEY:
+    if DEBUG:
+        SECRET_KEY = "dev-only-insecure-key"
+    else:
+        raise RuntimeError("DJANGO_SECRET_KEY is required")
+>>>>>>> 5b48c0b0d5844efb8887b82552b6f09cf8652d61
 
+ALLOWED_HOSTS = [
+    "localhost",
+    "127.0.0.1",
+]
+
+CSRF_TRUSTED_ORIGINS = []
+
+for variable in [
+    "VERCEL_URL",
+    "VERCEL_PROJECT_PRODUCTION_URL",
+]:
+    domain = os.getenv(variable)
+
+    if domain:
+        ALLOWED_HOSTS.append(domain)
+        CSRF_TRUSTED_ORIGINS.append(f"https://{domain}")
+
+if not DEBUG:
+    CSRF_COOKIE_SECURE = True
+    SESSION_COOKIE_SECURE = True
+
+    SECURE_PROXY_SSL_HEADER = (
+        "HTTP_X_FORWARDED_PROTO",
+        "https",
+    )
 
 # Application definition
 
@@ -41,7 +89,8 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'organizations',
-    'accounts'
+    'accounts',
+    'programs',
 ]
 
 MIDDLEWARE = [
@@ -78,6 +127,7 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
+<<<<<<< HEAD
 if os.environ.get('DATABASE_URL'):
     DATABASES = {
         'default': dj_database_url.parse(os.environ.get('DATABASE_URL'))
@@ -87,6 +137,28 @@ else:
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',
             'NAME': BASE_DIR / 'db.sqlite3',
+=======
+DATABASE_URL = os.getenv("DATABASE_URL")
+
+if DATABASE_URL:
+    DATABASES = {
+        "default": dj_database_url.parse(
+            DATABASE_URL,
+            conn_max_age=0,
+        )
+    }
+
+    DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
+
+elif IS_VERCEL:
+    raise RuntimeError("DATABASE_URL is required on Vercel")
+
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+>>>>>>> 5b48c0b0d5844efb8887b82552b6f09cf8652d61
         }
     }
 
@@ -125,9 +197,13 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = "/static/"
 
-STATICFILES_DIRS = [BASE_DIR / 'static']
+STATICFILES_DIRS = [
+    BASE_DIR / "static",
+]
+
+STATIC_ROOT = BASE_DIR / "staticfiles"
 
 # Konfigurasi tambahan untuk WhiteNoise di Vercel
 STATIC_ROOT = BASE_DIR / 'staticfiles'

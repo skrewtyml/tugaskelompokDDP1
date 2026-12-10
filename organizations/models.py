@@ -21,8 +21,24 @@ class Workspace(models.Model):
     )
     created_at = models.DateTimeField(auto_now_add=True)
 
+    class BannerTheme(models.TextChoices):
+        OCEAN = "ocean", "Ocean"
+        FOREST = "forest", "Forest"
+        SUNSET = "sunset", "Sunset"
+        VIOLET = "violet", "Violet"
+        SLATE = "slate", "Slate"
+        ROSE = "rose", "Rose"
+
+    banner_theme = models.CharField(
+        max_length=20,
+        choices=BannerTheme.choices,
+        default=BannerTheme.OCEAN,
+    )
+
     def __str__(self):
         return self.name
+
+    
 
 class Division(models.Model):
     workspace = models.ForeignKey(
@@ -132,9 +148,8 @@ class Task(models.Model):
     program = models.ForeignKey(
         WorkProgram, on_delete=models.CASCADE, related_name="tasks"
     )
-    pic = models.ForeignKey(
-        Membership, null=True, blank=True,
-        on_delete=models.SET_NULL, related_name="tasks",
+    assignees = models.ManyToManyField(
+        Membership, blank=True, related_name="assigned_tasks"
     )
     title = models.CharField(max_length=150)
     description = models.TextField(blank=True)
